@@ -416,6 +416,9 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
                         // A carried item must reach AbstractContainerScreen so the menu can
                         // replace a ghost placeholder and place the selected cyberware.
                         if (!this.menu.getCarried().isEmpty()) {
+                            CyberWare.LOGGER.info("[Robosurgeon debug] Client slot click slot={} button={} cursor={}x{} slotPos=({}, {}) mouse=({}, {})",
+                                    slot.index, event.button(), this.menu.getCarried().getItem(),
+                                    this.menu.getCarried().getCount(), slot.x, slot.y, mx, my);
                             return super.mouseClicked(event, doubleClick);
                         }
                         // Empty slots have nothing to toggle. Ghost slots represent the

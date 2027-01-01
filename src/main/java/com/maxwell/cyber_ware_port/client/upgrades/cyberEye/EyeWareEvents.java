@@ -43,7 +43,7 @@ public class EyeWareEvents {
 
     @SubscribeEvent
     public static void onRenderFog(ViewportEvent.RenderFog event) {
-        if (event.getCamera().getFluidInCamera() == FogType.WATER) {
+        if (event.getCamera().getFogType() == FogType.WATER) {
             Player player = Minecraft.getInstance().player;
             if (player != null && isFeatureActive(player, ModItems.LIQUID_REFRACTION.get())) {
                 event.setNearPlaneDistance(-8.0F);

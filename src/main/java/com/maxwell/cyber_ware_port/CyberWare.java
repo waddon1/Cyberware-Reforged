@@ -12,7 +12,6 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.slf4j.Logger;
 
@@ -33,13 +32,6 @@ public class CyberWare {
         ModEntities.register(modEventBus);
         CyberwareCapabilityProvider.register(modEventBus);
         A_PacketHandler.register(modEventBus);
-        modContainer.registerConfig(ModConfig.Type.COMMON, CyberwareConfig.COMMON_CONFIG);
-        modEventBus.addListener(this::registerConditionalProperties);
-    }
-    private void registerConditionalProperties(RegisterConditionalItemModelPropertyEvent event) {
-        event.register(
-                Identifier.fromNamespaceAndPath(MODID, "is_scavenged"),
-               IsScavengedProperty.CODEC
-        );
+        modContainer.registerConfig(ModConfig.Type.LOCAL, CyberwareConfig.COMMON_CONFIG);
     }
 }

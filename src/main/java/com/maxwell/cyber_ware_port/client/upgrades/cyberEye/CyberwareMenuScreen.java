@@ -1,5 +1,6 @@
 package com.maxwell.cyber_ware_port.client.upgrades.cybereye;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.maxwell.cyber_ware_port.CyberWare;
 import com.maxwell.cyber_ware_port.api.json.CyberwareAPI;
 import com.maxwell.cyber_ware_port.client.ClientCyberwareSettings;
@@ -392,7 +393,7 @@ public class CyberwareMenuScreen extends Screen {
         double mouseX = event.x();
         double mouseY = event.y();
         int button = event.button();
-        if (button == 0) {
+        if (button == InputConstants.MOUSE_BUTTON_LEFT) {
             int centerX = this.width / 2;
             int centerY = this.height / 2;
             if (!isHudMoveMode) {
@@ -531,7 +532,7 @@ public class CyberwareMenuScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (event.button() == 0) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             isDraggingHud = false;
             isDraggingBar = false;
         }

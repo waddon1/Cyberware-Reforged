@@ -8,6 +8,8 @@ import com.maxwell.cyber_ware_port.init.ModEntities;
 import com.maxwell.cyber_ware_port.init.ModItems;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -61,7 +63,7 @@ public class CyberWitherBoss extends Monster implements RangedAttackMob, ICyberw
     private static final EntityDataAccessor<Integer> DATA_MINION_1 = SynchedEntityData.defineId(CyberWitherBoss.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_MINION_2 = SynchedEntityData.defineId(CyberWitherBoss.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_MINION_3 = SynchedEntityData.defineId(CyberWitherBoss.class, EntityDataSerializers.INT);
-    private static final Predicate<LivingEntity> LIVING_ENTITY_SELECTOR = (entity) -> entity.getType() != EntityType.WITHER_SKELETON && entity.attackable();
+    private static final Predicate<LivingEntity> LIVING_ENTITY_SELECTOR = (entity) -> !BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).equals(Identifier.withDefaultNamespace("wither_skeleton")) && entity.attackable();
     private final float[] xRotHeads = new float[2];
     private final float[] yRotHeads = new float[2];
     private final float[] xRotOHeads = new float[2];

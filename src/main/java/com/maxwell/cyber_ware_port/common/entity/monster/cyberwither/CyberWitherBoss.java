@@ -253,10 +253,10 @@ public class CyberWitherBoss extends Monster implements RangedAttackMob, ICyberw
             float halfHealth = maxHealth / 2.0F;
             if (!this.hasExplodedAtHalfHealth) {
                 float phase1Progress = (currentHealth - halfHealth) / halfHealth;
-                this.bossEvent.setProgress(Mth.clamp(phase1Progress, 0.0F, 1.0F));
+                this.bossEvent.setProgress(Math.clamp(phase1Progress, 0.0F, 1.0F));
             } else {
                 float phase2Progress = currentHealth / halfHealth;
-                this.bossEvent.setProgress(Mth.clamp(phase2Progress, 0.0F, 1.0F));
+                this.bossEvent.setProgress(Math.clamp(phase2Progress, 0.0F, 1.0F));
             }
             if (this.getTarget() != null) {
                 this.setAlternativeTarget(0, this.getTarget().getId());

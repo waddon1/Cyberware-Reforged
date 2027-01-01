@@ -15,7 +15,7 @@ public class PortableCraftingButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         this.extractDefaultSprite(graphics);
         int itemX = this.getX() + 2;
         int itemY = this.getY() + 2;

@@ -19,7 +19,7 @@ import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -163,8 +163,8 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
             int maxTolerance = data.getMaxTolerance(this.minecraft.player);
             this.currentAlert = SurgeryAnalyzer.check(this.menu.slots, maxTolerance);
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiX, guiY, 0, 0, GUI_WIDTH, TOP_HEIGHT, 256, 256);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiX, guiY + TOP_HEIGHT, 0, 131, GUI_WIDTH, 91, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, guiX, guiY, 0, 0, GUI_WIDTH, TOP_HEIGHT, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, guiX, guiY + TOP_HEIGHT, 0, 131, GUI_WIDTH, 91, 256, 256);
         graphics.nextStratum();
         drawEssenceLogic(graphics, guiX, guiY);
         int centerX = guiX + 88;
@@ -223,7 +223,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
         if (this.currentAlert != null) {
             int iconX = guiX + 156;
             int iconY = guiY + 20;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, RISK_ICON, iconX, iconY, 0, 0, 16, 16, 16, 16, this.currentAlert.color() | 0xFF000000);
+            graphics.blit(GuiPipeline.TEXTURED, RISK_ICON, iconX, iconY, 0, 0, 16, 16, 16, 16, this.currentAlert.color() | 0xFF000000);
 
             if (mouseX >= iconX && mouseX < iconX + 16 && mouseY >= iconY && mouseY < iconY + 16) {
                 graphics.setComponentTooltipForNextFrame(this.font, List.of(this.currentAlert.message()), mouseX, mouseY);
@@ -283,7 +283,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
         int currentTolerance = data.getTolerance(this.minecraft.player);
         int projectedCost = calculateTotalEssenceCost();
         int projectedEssence = maxTolerance - projectedCost;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiX + 5, guiY + 4, 211, 61, 8, 48, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, guiX + 5, guiY + 4, 211, 61, 8, 48, 256, 256);
         drawEssenceBar(graphics, projectedEssence, maxTolerance, guiX + 5, guiY + 4, 8, 48);
         int color = (projectedEssence < 0) ? 0xFFAA0000 : (projectedEssence < 20 ? 0xFFFF5555 : 0xFF00FFFF);
         String toleranceText = projectedEssence + " / " + maxTolerance;
@@ -302,9 +302,9 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
         int rH = (int) (h * ((float) Math.min(val, danger) / maxEssence));
         int bH = (int) (h * ((float) Math.max(0, val - danger) / maxEssence));
         if (rH > 0)
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y + (h - rH), 220, 61 + (48 - rH), w, rH, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y + (h - rH), 220, 61 + (48 - rH), w, rH, 256, 256);
         if (bH > 0)
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y + (h - rH - bH), 176, 61 + (48 - (rH + bH)), w, bH, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y + (h - rH - bH), 176, 61 + (48 - (rH + bH)), w, bH, 256, 256);
     }
 
     private void drawScanLine(GuiGraphicsExtractor graphics, int guiY) {
@@ -313,7 +313,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
             float r = Math.min(elapsed / ANIMATION_DURATION, 1f);
             float ease = 1f - (float) Math.pow(1f - r, 3);
             int scanY = (guiY + 15) + (int) (100 * ease);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, this.leftPos + 48, scanY, 176, 110, 80, 1, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos + 48, scanY, 176, 110, 80, 1, 256, 256);
         }
     }
 
@@ -331,7 +331,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
                 float screenX = (marker.modelX() * cos) - (marker.modelZ() * sin);
                 int markerX = baseX + (int) (screenX * scaleFactor) - 8;
                 int markerY = baseY - (int) (marker.modelY() * scaleFactor) - 8;
-                graphics.blit(RenderPipelines.GUI_TEXTURED, MARKER_TEXTURE, markerX, markerY, 0, 0, 16, 16, 16, 16, 0xCCFFFFFF);
+                graphics.blit(GuiPipeline.TEXTURED, MARKER_TEXTURE, markerX, markerY, 0, 0, 16, 16, 16, 16, 0xCCFFFFFF);
                 if (mouseX >= markerX && mouseX < markerX + 16 && mouseY >= markerY && mouseY < markerY + 16) {
                     graphics.outline(markerX - 1, markerY - 1, 18, 18, 0xFFFFFFFF);
                     graphics.setTooltipForNextFrame(marker.name(), mouseX, mouseY);
@@ -352,9 +352,9 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
             for (int i = 0; i < slotCount; i++) {
                 int slotX = uiX + (i * 20);
                 int slotId = this.selectedMarker.relatedSlots()[i];
-                graphics.blit(RenderPipelines.GUI_TEXTURED, BLUE_SLOT_TEXTURE, slotX - 1, this.topPos + 104, 0, 0, 18, 18, 18, 18);
+                graphics.blit(GuiPipeline.TEXTURED, BLUE_SLOT_TEXTURE, slotX - 1, this.topPos + 104, 0, 0, 18, 18, 18, 18);
                 int redY = this.topPos + 79;
-                graphics.blit(RenderPipelines.GUI_TEXTURED, RED_SLOT_TEXTURE, slotX - 1, redY, 0, 0, 18, 18, 18, 18);
+                graphics.blit(GuiPipeline.TEXTURED, RED_SLOT_TEXTURE, slotX - 1, redY, 0, 0, 18, 18, 18, 18);
                 ItemStack installedStack = installed.getResource(slotId).toStack(installed.getAmountAsInt(slotId));
 
                 if (!installedStack.isEmpty()) {

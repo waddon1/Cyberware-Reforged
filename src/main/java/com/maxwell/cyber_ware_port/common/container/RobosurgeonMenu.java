@@ -80,16 +80,36 @@ public class RobosurgeonMenu extends AbstractContainerMenu {
         if (slotId >= 0 && slotId < RobosurgeonBlockEntity.TOTAL_SLOTS) {
             Slot slot = this.getSlot(slotId);
             ItemStack stackInSlot = slot.getItem();
-            boolean isGhost = stackInSlot.getOrDefault(CyberWare.GHOST_COMPONENT.get(), false);
             ItemStack carried = getCarried();
-            if (isGhost) {
-                slot.set(ItemStack.EMPTY);
-                if (carried.isEmpty()) {
-                    this.blockEntity.setChanged();
+
+            // Ghost stacks are visual placeholders for the patient's installed
+            // cyberware. Replace them directly instead of clearing the handler
+            // and relying on vanilla's second placement pass, which can leave
+            // the cursor stack untouched when the resource slot rejects it.
+            if (stackInSlot.getOrDefault(CyberWare.GHOST_COMPONENT.get(), false)
+                    && !carried.isEmpty() && (buttonNum == 0 || buttonNum == 1)) {
+                if (!slot.mayPlace(carried)) {
                     return;
                 }
+
+                int amount = buttonNum == 1 ? 1 : Math.min(carried.getCount(), slot.getMaxStackSize());
+                if (amount <= 0) {
+                    return;
+                }
+
+                ItemStack placed = carried.copy();
+                placed.setCount(amount);
+                slot.set(placed);
+
+                ItemStack remainder = carried.copy();
+                remainder.shrink(amount);
+                setCarried(remainder.isEmpty() ? ItemStack.EMPTY : remainder);
+                slot.setChanged();
+                this.blockEntity.setChanged();
+                return;
             }
         }
+
         super.clicked(slotId, buttonNum, containerInput, player);
         if (slotId >= 0 && slotId < RobosurgeonBlockEntity.TOTAL_SLOTS) {
             this.blockEntity.setChanged();

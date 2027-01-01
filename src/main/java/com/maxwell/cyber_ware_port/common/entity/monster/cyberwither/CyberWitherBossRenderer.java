@@ -61,8 +61,8 @@ public class CyberWitherBossRenderer extends MobRenderer<CyberWitherBoss, CyberW
             float distTotal = Mth.sqrt(dx * dx + dy * dy + dz * dz);
             poseStack.pushPose();
             poseStack.translate(0.0D, state.eyeHeight * 0.5D, 0.0D);
-            poseStack.mulPose(Axis.YP.rotation((float) (Math.PI / 2.0D - Math.atan2(dz, dx))));
-            poseStack.mulPose(Axis.XP.rotation((float) -Math.atan2(dy, distH)));
+            poseStack.rotate(Axis.YP.rotation((float) (Math.PI / 2.0D - Math.atan2(dz, dx))));
+            poseStack.rotate(Axis.XP.rotation((float) -Math.atan2(dy, distH)));
             SubmitNodeCollector.CustomGeometryRenderer beamRenderer = (pose, consumer) -> {
                 float beamWidth = 0.15F;
                 float vScale = distTotal * 0.5F;
@@ -70,7 +70,7 @@ public class CyberWitherBossRenderer extends MobRenderer<CyberWitherBoss, CyberW
                 this.drawBeamQuad(consumer, pose, distTotal, beamWidth, vOffset, vScale);
             };
             collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(BEAM_LOCATION), beamRenderer);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
+            poseStack.rotate(Axis.ZP.rotationDegrees(90.0F));
             collector.submitCustomGeometry(poseStack, RenderTypes.entityCutout(BEAM_LOCATION), beamRenderer);
             poseStack.popPose();
         }

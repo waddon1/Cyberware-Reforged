@@ -34,7 +34,10 @@ public record SurgeryGhostTogglePacket(BlockPos pos, int slotId) implements Cust
         ctx.enqueueWork(() -> {
             if (ctx.player() instanceof ServerPlayer player && player.level().isLoaded(pos)) {
                 BlockEntity be = player.level().getBlockEntity(pos);
-                if (be instanceof RobosurgeonBlockEntity tile) {
+                if (be instanceof RobosurgeonBlockEntity tile
+                        && slotId >= 0 && slotId < RobosurgeonBlockEntity.TOTAL_SLOTS
+                        && player.containerMenu instanceof com.maxwell.cyber_ware_port.common.container.RobosurgeonMenu menu
+                        && menu.blockEntity == tile) {
                     ItemStacksResourceHandler itemHandler = tile.getItemHandler();
                     ItemStack stack = itemHandler.getResource(slotId).toStack(itemHandler.getAmountAsInt(slotId));
 
@@ -45,6 +48,9 @@ public record SurgeryGhostTogglePacket(BlockPos pos, int slotId) implements Cust
                         itemHandler.set(slotId, ItemResource.of(stack), stack.getCount());
                         tile.setChanged();
                         player.level().sendBlockUpdated(pos, tile.getBlockState(), tile.getBlockState(), 3);
+                        // Push the changed ghost/removal component into the open menu
+                        // immediately instead of waiting for the next container sync.
+                        menu.broadcastChanges();
                     }
                 }
             }

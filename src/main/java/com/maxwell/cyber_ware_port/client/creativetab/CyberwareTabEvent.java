@@ -125,7 +125,7 @@ public class CyberwareTabEvent {
         if (selectedTab == null) return false;
         boolean isMyTab = (selectedTab == ModItems.CW_TABS.get());
         for (CyberwareSideTabButton btn : customTabs) {
-            btn.visible = isMyTab;
+            btn.setVisible(isMyTab);
             btn.active = isMyTab;
         }
         return isMyTab;

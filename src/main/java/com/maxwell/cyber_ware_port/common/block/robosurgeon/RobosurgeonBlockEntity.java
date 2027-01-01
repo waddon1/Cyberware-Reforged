@@ -16,6 +16,7 @@ import com.maxwell.cyber_ware_port.common.network.SyncSurgeryProgressPacket;
 import com.maxwell.cyber_ware_port.init.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -273,6 +274,11 @@ public class RobosurgeonBlockEntity extends BlockEntity implements MenuProvider 
     }
 
     @Nullable
+    @Override
+    public void writeClientSideData(ServerPlayer player, AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+        buffer.writeBlockPos(this.worldPosition);
+    }
+
     @Override
     public AbstractContainerMenu createMenu(int id, @NotNull Inventory inv, @NotNull Player p) {
         if (p instanceof ServerPlayer sp) populateGhostItems(sp);

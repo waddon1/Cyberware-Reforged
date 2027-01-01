@@ -41,8 +41,8 @@ public class CyberwareWorkbenchRenderer implements BlockEntityRenderer<Cyberware
     public void submit(WorkbenchRenderState state, PoseStack pPoseStack, SubmitNodeCollector collector, CameraRenderState cameraState) {
         pPoseStack.pushPose();
         pPoseStack.translate(0.5, 1.5, 0.5);
-        pPoseStack.mulPose(Axis.XP.rotationDegrees(180));
-        pPoseStack.mulPose(Axis.YP.rotationDegrees(state.facing.getOpposite().toYRot() + 180.0f));
+        pPoseStack.rotate(Axis.XP.rotationDegrees(180));
+        pPoseStack.rotate(Axis.YP.rotationDegrees(state.facing.getOpposite().toYRot() + 180.0f));
         this.model.setupFromRenderState(state.progress);
         collector.submitModelPart(
                 this.model.root(),

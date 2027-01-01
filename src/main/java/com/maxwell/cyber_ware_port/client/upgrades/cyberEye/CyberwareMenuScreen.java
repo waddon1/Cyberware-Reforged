@@ -120,25 +120,25 @@ public class CyberwareMenuScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        super.extractRenderState(g);
         int centerX = this.width / 2;
         int centerY = this.height / 2;
         if (isColorSettingsOpen || isHudMoveMode) {
             g.fillGradient(0, 0, width, height, 0x80000000, 0x80000000);
         }
         if (!isColorSettingsOpen && !isHudMoveMode) {
-            renderRadialMenu(g, centerX, centerY, mouseX, mouseY);
+            renderRadialMenu(g, centerX, centerY, g.mouseX(), g.mouseY());
         }
-        renderHudPreview(g, mouseX, mouseY);
+        renderHudPreview(g, g.mouseX(), g.mouseY());
         if (!isHudMoveMode) {
-            renderIconButton(g, HUD_COLOR_ICON, btnX, btnY + 20, mouseX, mouseY, "HUD Color Settings");
+            renderIconButton(g, HUD_COLOR_ICON, btnX, btnY + 20, g.mouseX(), g.mouseY(), "HUD Color Settings");
             if (!isColorSettingsOpen) {
-                renderIconButton(g, HUD_POS_ICON, btnX, btnY, mouseX, mouseY, "Move HUD Position");
+                renderIconButton(g, HUD_POS_ICON, btnX, btnY, g.mouseX(), g.mouseY(), "Move HUD Position");
             }
         }
         if (isColorSettingsOpen) {
-            renderColorSettings(g, centerX, centerY, mouseX, mouseY);
+            renderColorSettings(g, centerX, centerY, g.mouseX(), g.mouseY());
         }
         if (isHudMoveMode) {
             g.text(this.font, Component.literal("HUD MOVE MODE"), centerX - this.font.width("HUD MOVE MODE") / 2, 40, 0xFF00FF00, true);
@@ -534,7 +534,7 @@ public class CyberwareMenuScreen extends Screen {
     }
 
     private void playClickSound() {
-        Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        Minecraft.getInstance().getSoundManager().play(net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(net.minecraft.sounds.SoundEvents.UI_BUTTON_CLICK, 1.0F, 1.0F));
     }
 
     @Override

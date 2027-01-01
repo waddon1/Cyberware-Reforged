@@ -466,7 +466,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
         this.debugMouseY = event.y();
         this.debugInputState = "mouseReleased button=" + event.button() + " left=" + event.isLeftMouse()
                 + " potentialDrag=" + this.potentialDrag + " dragging=" + this.isDraggingModel;
-        if (event.button() == 0) {
+        if (event.isLeftMouse()) {
             if (this.isDraggingModel) {
                 this.isDraggingModel = false;
                 this.potentialDrag = false;

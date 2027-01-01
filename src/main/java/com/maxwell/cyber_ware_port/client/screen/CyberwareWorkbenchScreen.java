@@ -65,7 +65,7 @@ public class CyberwareWorkbenchScreen extends AbstractContainerScreen<CyberwareW
             ClientPacketDistributor.sendToServer(new ComponentToggleExtendTabPacket(newState));
             this.menu.isExtendedOpen = newState;
         }).bounds(this.leftPos + 5, this.topPos - 10, 12, 12).build();
-        if (!this.menu.hasExtendedInventory && !this.menu.hasBlueprintLibrary) this.toggleButton.visible = false;
+        if (!this.menu.hasExtendedInventory && !this.menu.hasBlueprintLibrary) this.toggleButton.setVisible(false);
         this.addRenderableWidget(toggleButton);
         this.addRenderableWidget(new AbstractWidget(this.leftPos + 40, this.topPos + 35, 18, 18, Component.empty()) {
             @Override
@@ -178,8 +178,8 @@ public class CyberwareWorkbenchScreen extends AbstractContainerScreen<CyberwareW
     private void updateButtons() {
         boolean isPanelVisible = this.menu.isExtendedOpen;
         boolean showLeft = isPanelVisible && this.menu.hasExtendedInventory && this.menu.getMaxPages() > 1;
-        this.prevButton.visible = showLeft;
-        this.nextButton.visible = showLeft;
+        this.prevButton.setVisible(showLeft);
+        this.nextButton.setVisible(showLeft);
         if (showLeft) {
             this.prevButton.active = this.menu.getCurrentPage() > 0;
             this.nextButton.active = this.menu.getCurrentPage() < this.menu.getMaxPages() - 1;
@@ -188,8 +188,8 @@ public class CyberwareWorkbenchScreen extends AbstractContainerScreen<CyberwareW
             this.nextButton.setPosition(this.leftPos + ox + 47, this.topPos + 137);
         }
         boolean showRight = isPanelVisible && this.menu.hasBlueprintLibrary && this.menu.getBlueprintMaxPages() > 1;
-        this.prevBlueprintBtn.visible = showRight;
-        this.nextBlueprintBtn.visible = showRight;
+        this.prevBlueprintBtn.setVisible(showRight);
+        this.nextBlueprintBtn.setVisible(showRight);
         if (showRight) {
             this.prevBlueprintBtn.active = this.menu.getBlueprintCurrentPage() > 0;
             this.nextBlueprintBtn.active = this.menu.getBlueprintCurrentPage() < this.menu.getBlueprintMaxPages() - 1;

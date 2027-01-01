@@ -56,7 +56,7 @@ public class RobosurgeonBlock extends HorizontalDirectionalBlock implements Enti
         if (!pLevel.isClientSide() && pPlayer instanceof ServerPlayer serverPlayer) {
             BlockEntity be = pLevel.getBlockEntity(pPos);
             if (be instanceof RobosurgeonBlockEntity robosurgeon) {
-                serverPlayer.openMenu(robosurgeon, buf -> buf.writeBlockPos(pPos));
+                serverPlayer.openMenu(robosurgeon);
             } else {
                 throw new IllegalStateException("Our Container provider is missing!");
             }

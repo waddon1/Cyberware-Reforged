@@ -24,7 +24,7 @@ public class CyberCreeperRenderer extends MobRenderer<CyberCreeperEntity, CyberC
     protected void scale(CyberCreeperRenderState state, PoseStack poseStack) {
         float swell = state.swelling;
         float f1 = 1.0F + Mth.sin(swell * 100.0F) * swell * 0.01F;
-        swell = Mth.clamp(swell, 0.0F, 1.0F);
+        swell = Math.clamp(swell, 0.0F, 1.0F);
         swell *= swell;
         swell *= swell;
         float f2 = (1.0F + swell * 0.4F) * f1;
@@ -38,7 +38,7 @@ public class CyberCreeperRenderer extends MobRenderer<CyberCreeperEntity, CyberC
     @Override
     protected float getWhiteOverlayProgress(CyberCreeperRenderState state) {
         float swell = state.swelling;
-        return (int) (swell * 10.0F) % 2 == 0 ? 0.0F : Mth.clamp(swell, 0.5F, 1.0F);
+        return (int) (swell * 10.0F) % 2 == 0 ? 0.0F : Math.clamp(swell, 0.5F, 1.0F);
     }
 
     @Override

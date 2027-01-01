@@ -8,6 +8,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -34,9 +36,12 @@ public class ComponentBoxItem extends BlockItem {
                 serverPlayer.openMenu(new SimpleMenuProvider(
                         (id, inv, p) -> new ComponentBoxMenu(id, inv, p.getItemInHand(pHand)),
                         Component.translatable("item.cyber_ware_port.component_box")
-                ), buf -> {
-                    buf.writeBoolean(false);
-                    buf.writeBoolean(pHand == InteractionHand.MAIN_HAND);
+                ) {
+                    @Override
+                    public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+                        buffer.writeBoolean(false);
+                        buffer.writeBoolean(pHand == InteractionHand.MAIN_HAND);
+                    }
                 });
                 return InteractionResult.SUCCESS;
             }

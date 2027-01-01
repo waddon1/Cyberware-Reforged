@@ -390,6 +390,24 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
             if (super.mouseClicked(event, doubleClick)) return true;
         }
         if (event.isLeftMouse()) {
+            // The red row is a visual representation of the patient's currently
+            // installed cyberware, not a container slot. Handle it explicitly so
+            // clicking an installed part marks that exact slot for removal.
+            if (this.selectedMarker != null) {
+                int slotCount = this.selectedMarker.relatedSlots().length;
+                int uiWidth = (18 * slotCount) + (2 * (slotCount - 1));
+                int uiX = this.leftPos + (GUI_WIDTH - uiWidth) / 2;
+                int redY = this.topPos + 79;
+                for (int i = 0; i < slotCount; i++) {
+                    int itemX = uiX + (i * 20);
+                    if (mx >= itemX && mx < itemX + 16 && my >= redY + 1 && my < redY + 17) {
+                        int slotId = this.selectedMarker.relatedSlots()[i];
+                        ClientPacketDistributor.sendToServer(new SurgeryGhostTogglePacket(this.menu.blockEntity.getBlockPos(), slotId));
+                        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 1.0F));
+                        return true;
+                    }
+                }
+            }
             for (Slot slot : this.menu.slots) {
                 if (mx >= this.leftPos + slot.x && mx < this.leftPos + slot.x + 16 &&
                         my >= this.topPos + slot.y && my < this.topPos + slot.y + 16) {

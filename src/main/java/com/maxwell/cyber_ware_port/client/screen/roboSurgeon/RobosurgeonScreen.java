@@ -25,6 +25,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -104,7 +106,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     @Override
     protected void init() {
         super.init();
-        this.skeletonPreview.entityType = EntityType.SKELETON;
+        this.skeletonPreview.entityType = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("skeleton"));
         this.internalPartsPreview.entityType = ModEntities.PLAYER_INTERNAL_PARTS.get();
         this.startTime = System.currentTimeMillis();
         this.addRenderableWidget(new AbstractWidget(this.leftPos + 158, this.topPos + 6, 12, 10, Component.empty()) {
@@ -251,7 +253,6 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
         return cost;
     }
 
-    @Override
     private void renderSlotContents(GuiGraphicsExtractor graphics, ItemStack itemStack, Slot slot, @Nullable String itemCount) {
         boolean isBeingRemoved = !itemStack.isEmpty() && itemStack.getOrDefault(CyberWare.REMOVAL_COMPONENT.get(), false);
 

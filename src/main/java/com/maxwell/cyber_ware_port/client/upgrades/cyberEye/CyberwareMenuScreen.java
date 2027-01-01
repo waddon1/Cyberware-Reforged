@@ -252,7 +252,6 @@ public class CyberwareMenuScreen extends Screen {
         g.fill(GuiPipeline.DEFAULT, centerX - 1, centerY - 1, centerX + 2, centerY + 2, applyAlpha(hudColor, 0.5f));
 
         if (parts.isEmpty()) return;
-        double angleStep = 2 * Math.PI / parts.size();
         for (int i = 0; i < parts.size(); i++) {
             ToggleablePart part = parts.get(i);
             double itemAngle = i * angleStep - Math.PI / 2;

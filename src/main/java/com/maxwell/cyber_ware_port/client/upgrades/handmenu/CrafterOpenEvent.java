@@ -25,8 +25,8 @@ public class CrafterOpenEvent {
             craftingBtn = null;
             CyberwareUserData data = mc.player.getData(CyberwareCapabilityProvider.CYBERWARE_DATA.get());
             if (data.isCyberwareInstalled(ModItems.FINE_MANIPULATORS.get())) {
-                int guiLeft = screen.getGuiLeft();
-                int guiTop = screen.getGuiTop();
+                int guiLeft = screen.getLeftPos();
+                int guiTop = screen.getTopPos();
                 int btnX = guiLeft + 130;
                 int btnY = guiTop + 60;
                 craftingBtn = new PortableCraftingButton(btnX, btnY, (btn) -> {

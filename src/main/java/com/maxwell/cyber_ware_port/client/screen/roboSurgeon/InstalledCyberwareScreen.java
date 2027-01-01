@@ -44,8 +44,8 @@ public class InstalledCyberwareScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         int listTop = 32;
         int listBottom = this.height - 36;
         int listLeft = this.width / 2 - 120;
@@ -93,7 +93,7 @@ public class InstalledCyberwareScreen extends Screen {
     @Override
     public void onClose() {
         if (this.minecraft != null) {
-            this.minecraft.setScreen(this.previousScreen);
+            this.minecraft.gui.setScreen(this.previousScreen);
         }
     }
 

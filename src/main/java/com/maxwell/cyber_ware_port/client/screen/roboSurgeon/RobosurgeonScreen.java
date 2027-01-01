@@ -69,6 +69,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     private boolean isDraggingModel = false;
     private float viewRotation = 0f;
     private double dragStartX = 0;
+    private double dragStartY = 0;
     private float rotationStart = 0f;
     private boolean potentialDrag = false;
     private long startTime;
@@ -402,6 +403,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
                     my >= this.topPos && my < this.topPos + TOP_HEIGHT) {
                 this.potentialDrag = true;
                 this.dragStartX = mx;
+                this.dragStartY = my;
                 this.rotationStart = this.viewRotation;
                 return true;
             }
@@ -434,8 +436,14 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
         if (this.potentialDrag && event.button() == 0) {
-            this.viewRotation = this.rotationStart - (float) (event.x() - this.dragStartX);
+            double dragX = event.x() - this.dragStartX;
+            double dragY = event.y() - this.dragStartY;
+            // A click must remain a click; only begin rotating after an intentional drag.
+            if (!this.isDraggingModel && Math.hypot(dragX, dragY) < 4.0) {
+                return true;
+            }
             this.isDraggingModel = true;
+            this.viewRotation = this.rotationStart - (float) dragX;
             return true;
         }
         return super.mouseDragged(event, dx, dy);
@@ -450,7 +458,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
                 return true;
             } else if (this.potentialDrag) {
                 if (this.selectedPart == BodyPart.NONE) {
-                    handlePartSelection(event.x(), event.y());
+                    handlePartSelection(this.dragStartX, this.dragStartY);
                 } else {
                     this.selectedPart = BodyPart.NONE;
                     this.selectedMarker = null;

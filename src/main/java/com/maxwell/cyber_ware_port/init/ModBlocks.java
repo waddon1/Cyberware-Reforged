@@ -30,14 +30,14 @@ public class ModBlocks {
                             .setId(ResourceKey.create(Registries.BLOCK, location))
                             .mapColor(MapColor.COLOR_BLACK)
                             .strength(1.0F)
-                            .pushReaction(PushReaction.DESTROY)));
+                            .pushReaction(PushReaction.POPPED)));
     public static final DeferredBlock<CyberWallSkullBlock> CYBER_WITHER_SKELETON_WALL_SKULL = BLOCKS.register("cyber_wither_skeleton_wall_skull",
             (location) -> new CyberWallSkullBlock(CyberSkullType.CYBER_WITHER_SKELETON,
                     BlockBehaviour.Properties.of()
                             .setId(ResourceKey.create(Registries.BLOCK, location))
                             .mapColor(MapColor.COLOR_BLACK)
                             .strength(1.0F)
-                            .pushReaction(PushReaction.DESTROY)));
+                            .pushReaction(PushReaction.POPPED)));
     public static final DeferredBlock<RobosurgeonBlock> ROBO_SURGEON = BLOCKS.register("robo_surgeon",
             (location) -> new RobosurgeonBlock(BlockBehaviour.Properties.of()
                     .setId(ResourceKey.create(Registries.BLOCK, location))

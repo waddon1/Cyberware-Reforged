@@ -434,8 +434,15 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
         if (this.potentialDrag && event.button() == 0) {
-            this.viewRotation = this.rotationStart - (float) (event.x() - this.dragStartX);
+            // Ignore normal hand jitter until the pointer has moved far enough
+            // to be an intentional rotation gesture. Otherwise a click can be
+            // misclassified as a drag and body-part selection never runs.
+            float dragDistance = Math.abs((float) event.x() - (float) this.dragStartX);
+            if (!this.isDraggingModel && dragDistance < 4.0F) {
+                return true;
+            }
             this.isDraggingModel = true;
+            this.viewRotation = this.rotationStart - (float) (event.x() - this.dragStartX);
             return true;
         }
         return super.mouseDragged(event, dx, dy);
@@ -465,16 +472,16 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     }
 
     private boolean handlePartSelection(double mouseX, double mouseY) {
-        // The internal-parts preview is rendered in its own panel to the left of
-        // the skeleton. Its selectable region must use that panel's GUI-space
-        // coordinates, not the skeleton's model-space hitbox.
+        // The internal-parts entity is rendered in a dedicated preview panel
+        // to the left of the skeleton. Use the full panel bounds so the visible
+        // skin, muscle and bone model is clickable, not just its decorative box.
         int centerX = this.leftPos + 88;
-        int internalBoxX = centerX - 90 + 21;
-        int internalBoxY = this.topPos + 20 + 42;
-        int internalBoxWidth = 37;
-        int internalBoxHeight = 37;
-        if (mouseX >= internalBoxX && mouseX < internalBoxX + internalBoxWidth
-                && mouseY >= internalBoxY && mouseY < internalBoxY + internalBoxHeight) {
+        int internalX0 = centerX - 90;
+        int internalY0 = this.topPos + 20;
+        int internalX1 = centerX - 10;
+        int internalY1 = this.topPos + 100;
+        if (mouseX >= internalX0 && mouseX < internalX1
+                && mouseY >= internalY0 && mouseY < internalY1) {
             this.selectedPart = BodyPart.INTERNAL;
             this.selectedMarker = null;
             Minecraft.getInstance().getSoundManager().play(
@@ -483,22 +490,28 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
             return true;
         }
 
+        // Skeleton hitboxes share the same animated scale and offsets as the
+        // rendered skeleton. getModelBaseX/Y already include those offsets.
         float radRot = (float) Math.toRadians(this.viewRotation) + (float) Math.PI;
         float sin = (float) Math.sin(radRot);
         float cos = (float) Math.cos(radRot);
-        float scaleFactor = currentScale / BASE_SCALE;
-        // getModelBaseX/Y already include the animated zoom offsets.
+        float scaleFactor = this.currentScale / BASE_SCALE;
         int baseX = getModelBaseX();
         int baseY = getModelBaseY();
+
         for (BodyPart part : BodyPart.values()) {
-            if (part == BodyPart.NONE || part == BodyPart.INTERNAL) continue;
+            if (part == BodyPart.NONE || part == BodyPart.INTERNAL) {
+                continue;
+            }
+
             float rotatedX = (part.hitX * cos) - (part.hitZ * sin);
-            int hX = baseX + Math.round(rotatedX * scaleFactor);
-            int hY = baseY + Math.round(part.hitY * scaleFactor);
-            int halfW = Math.max(1, Math.round((part.hitW / 2.0F) * (currentScale / BASE_SCALE)));
-            int halfH = Math.max(1, Math.round((part.hitH / 2.0F) * (currentScale / BASE_SCALE)));
-            if (mouseX >= hX - halfW && mouseX < hX + halfW
-                    && mouseY >= hY - halfH && mouseY < hY + halfH) {
+            int hitX = baseX + Math.round(rotatedX * scaleFactor);
+            int hitY = baseY + Math.round(part.hitY * scaleFactor);
+            int halfWidth = Math.max(1, Math.round((part.hitW / 2.0F) * scaleFactor));
+            int halfHeight = Math.max(1, Math.round((part.hitH / 2.0F) * scaleFactor));
+
+            if (mouseX >= hitX - halfWidth && mouseX < hitX + halfWidth
+                    && mouseY >= hitY - halfHeight && mouseY < hitY + halfHeight) {
                 this.selectedPart = part;
                 this.selectedMarker = null;
                 Minecraft.getInstance().getSoundManager().play(

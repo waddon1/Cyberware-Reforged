@@ -58,13 +58,13 @@ public class InstalledCyberwareScreen extends Screen {
             if (currentY + ITEM_HEIGHT > listTop && currentY < listBottom) {
                 graphics.item(stack, listLeft + 5, currentY);
                 graphics.text(this.font, stack.getHoverName(), listLeft + 28, currentY + 5, 0xFFFFFFFF, false);
-                if (mouseX >= listLeft && mouseX <= listRight && mouseY >= currentY && mouseY <= currentY + ITEM_HEIGHT) {
+                if (graphics.mouseX() >= listLeft && graphics.mouseX() <= listRight && graphics.mouseY() >= currentY && graphics.mouseY() <= currentY + ITEM_HEIGHT) {
                     graphics.setTooltipForNextFrame(
                             this.font,
                             getTooltipFromItem(this.minecraft, stack),
                             stack.getTooltipImage(),
                             stack,
-                            mouseX, mouseY,
+                            graphics.mouseX(), graphics.mouseY(),
                             null
                     );
                 }

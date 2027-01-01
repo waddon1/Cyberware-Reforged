@@ -36,14 +36,14 @@ public record ToggleCyberwarePacket(int slotId) implements CustomPacketPayload {
                 CyberwareUserData data = player.getData(CyberwareCapabilityProvider.CYBERWARE_DATA.get());
                 ItemStacksResourceHandler handler = data.getInstalledCyberware();
                 if (slotId < 0 || slotId >= handler.size()) {
-                    CyberWare.LOGGER.warn("[Cyberware toggle] Rejected invalid slot {} (slot count {}) for {}", slotId, handler.size(), player.getGameProfile().getName());
+                    CyberWare.LOGGER.warn("[Cyberware toggle] Rejected invalid slot {} (slot count {}) for {}", slotId, handler.size(), player.getName().getString());
                     return;
                 }
                 ItemStack stack = handler.getResource(slotId).toStack(handler.getAmountAsInt(slotId));
                 ICyberware cw = CyberwareAPI.getCyberware(stack);
                 if (stack.isEmpty() || cw == null || !cw.canToggle(stack)) {
                     CyberWare.LOGGER.warn("[Cyberware toggle] Slot {} cannot toggle for {}: stack={}, cyberware={}, canToggle={}",
-                            slotId, player.getGameProfile().getName(), stack, cw, cw != null && cw.canToggle(stack));
+                            slotId, player.getName().getString(), stack, cw, cw != null && cw.canToggle(stack));
                     return;
                 }
                 boolean wasActive = cw.isActive(stack);
@@ -66,7 +66,7 @@ public record ToggleCyberwarePacket(int slotId) implements CustomPacketPayload {
                 data.recalculateCapacity(player);
                 data.syncToClient(player);
                 CyberWare.LOGGER.info("[Cyberware toggle] {} toggled slot {} ({}) from {} to {}",
-                        player.getGameProfile().getName(), slotId, stack.getHoverName().getString(), wasActive, cw.isActive(stack));
+                        player.getName().getString(), slotId, stack.getHoverName().getString(), wasActive, cw.isActive(stack));
             }
         });
     }

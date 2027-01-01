@@ -317,7 +317,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     }
 
     private void drawMarkersAndAlerts(GuiGraphicsExtractor graphics, int guiX, int guiY, int mouseX, int mouseY) {
-        if (this.selectedPart != BodyPart.NONE) {
+        if (this.selectedPart != BodyPart.NONE && this.selectedMarker == null) {
             float radRot = (float) Math.toRadians(this.viewRotation) + (float) Math.PI;
             float sin = (float) Math.sin(radRot), cos = (float) Math.cos(radRot);
             float scaleFactor = currentScale / 16f;
@@ -392,24 +392,14 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
                     return super.mouseClicked(event, doubleClick);
                 }
             }
-            if (this.selectedPart != BodyPart.NONE) {
+            if (this.selectedPart != BodyPart.NONE && this.selectedMarker == null) {
                 if (checkMarkerClick(mx, my)) {
                     Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.2F, 1.0F));
                     return true;
                 }
             }
-
-            // Resolve body-part clicks on mouse-down. Relying on mouseReleased
-            // makes selection dependent on the container screen's release
-            // routing, which can be consumed by slots/widgets before it reaches
-            // this screen. A body hit takes priority over starting a drag.
             if (mx >= this.leftPos && mx < this.leftPos + GUI_WIDTH &&
                     my >= this.topPos && my < this.topPos + TOP_HEIGHT) {
-                if (handlePartSelection(mx, my)) {
-                    this.potentialDrag = false;
-                    this.isDraggingModel = false;
-                    return true;
-                }
                 this.potentialDrag = true;
                 this.dragStartX = mx;
                 this.rotationStart = this.viewRotation;
@@ -444,15 +434,8 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
         if (this.potentialDrag && event.button() == 0) {
-            // Ignore normal hand jitter until the pointer has moved far enough
-            // to be an intentional rotation gesture. Otherwise a click can be
-            // misclassified as a drag and body-part selection never runs.
-            float dragDistance = Math.abs((float) event.x() - (float) this.dragStartX);
-            if (!this.isDraggingModel && dragDistance < 4.0F) {
-                return true;
-            }
-            this.isDraggingModel = true;
             this.viewRotation = this.rotationStart - (float) (event.x() - this.dragStartX);
+            this.isDraggingModel = true;
             return true;
         }
         return super.mouseDragged(event, dx, dy);
@@ -466,13 +449,15 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
                 this.potentialDrag = false;
                 return true;
             } else if (this.potentialDrag) {
-                // A click on empty preview space clears the current selection.
-                // Actual body-part hits are handled immediately in mouseClicked.
-                this.selectedPart = BodyPart.NONE;
-                this.selectedMarker = null;
-                updateSlotPositions();
-                Minecraft.getInstance().getSoundManager().play(
-                        SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 0.8F, 1.0F));
+                if (this.selectedPart == BodyPart.NONE) {
+                    handlePartSelection(event.x(), event.y());
+                } else {
+                    this.selectedPart = BodyPart.NONE;
+                    this.selectedMarker = null;
+                    updateSlotPositions();
+                    Minecraft.getInstance().getSoundManager().play(
+                            SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 0.8F, 1.0F));
+                }
                 this.potentialDrag = false;
                 return true;
             }
@@ -481,50 +466,23 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     }
 
     private boolean handlePartSelection(double mouseX, double mouseY) {
-        // The internal-parts entity is rendered in a dedicated preview panel
-        // to the left of the skeleton. Use the full panel bounds so the visible
-        // skin, muscle and bone model is clickable, not just its decorative box.
-        int centerX = this.leftPos + 88;
-        int internalX0 = centerX - 90;
-        int internalY0 = this.topPos + 20;
-        int internalX1 = centerX - 10;
-        int internalY1 = this.topPos + 100;
-        if (mouseX >= internalX0 && mouseX < internalX1
-                && mouseY >= internalY0 && mouseY < internalY1) {
-            this.selectedPart = BodyPart.INTERNAL;
-            this.selectedMarker = null;
-            Minecraft.getInstance().getSoundManager().play(
-                    SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 1.0F));
-            updateSlotPositions();
-            return true;
-        }
-
-        // Skeleton hitboxes share the same animated scale and offsets as the
-        // rendered skeleton. getModelBaseX/Y already include those offsets.
         float radRot = (float) Math.toRadians(this.viewRotation) + (float) Math.PI;
         float sin = (float) Math.sin(radRot);
         float cos = (float) Math.cos(radRot);
-        float scaleFactor = this.currentScale / BASE_SCALE;
-        int baseX = getModelBaseX();
-        int baseY = getModelBaseY();
-
+        float scaleFactor = currentScale / 45f;
+        int baseX = getModelBaseX() + (int) currentOffsetX;
+        int baseY = getModelBaseY() + (int) currentOffsetY;
         for (BodyPart part : BodyPart.values()) {
-            if (part == BodyPart.NONE || part == BodyPart.INTERNAL) {
-                continue;
-            }
-
+            if (part == BodyPart.NONE) continue;
             float rotatedX = (part.hitX * cos) - (part.hitZ * sin);
-            int hitX = baseX + Math.round(rotatedX * scaleFactor);
-            int hitY = baseY + Math.round(part.hitY * scaleFactor);
-            int halfWidth = Math.max(1, Math.round((part.hitW / 2.0F) * scaleFactor));
-            int halfHeight = Math.max(1, Math.round((part.hitH / 2.0F) * scaleFactor));
-
-            if (mouseX >= hitX - halfWidth && mouseX < hitX + halfWidth
-                    && mouseY >= hitY - halfHeight && mouseY < hitY + halfHeight) {
+            int hX = baseX + (int) (rotatedX * scaleFactor);
+            int hY = baseY + (int) (part.hitY * scaleFactor);
+            int halfW = (int) ((part.hitW / 2.0) * (currentScale / BASE_SCALE));
+            int halfH = (int) ((part.hitH / 2.0) * (currentScale / BASE_SCALE));
+            if (mouseX >= (hX - halfW) && mouseX <= (hX + halfW) &&
+                    mouseY >= (hY - halfH) && mouseY <= (hY + halfH)) {
                 this.selectedPart = part;
-                this.selectedMarker = null;
-                Minecraft.getInstance().getSoundManager().play(
-                        SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 1.0F));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
                 updateSlotPositions();
                 return true;
             }

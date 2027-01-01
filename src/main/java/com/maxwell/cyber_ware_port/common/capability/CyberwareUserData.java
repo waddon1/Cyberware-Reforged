@@ -19,6 +19,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.util.Prediction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
@@ -62,7 +63,7 @@ import java.util.Set;
 public class CyberwareUserData extends SnapshotJournal<Integer> implements EnergyHandler, ValueIOSerializable {
     public static final StreamCodec<RegistryFriendlyByteBuf, CyberwareUserData> STREAM_CODEC = StreamCodec.of(
             (buf, data) -> {
-                TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, buf.registryAccess());
+                TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, buf.registries());
                 data.serialize(output);
                 buf.writeNbt(output.buildResult());
             },
@@ -306,7 +307,7 @@ public class CyberwareUserData extends SnapshotJournal<Integer> implements Energ
             if (player.getRandom().nextFloat() < 0.01f && !player.getMainHandItem().isEmpty()) {
                 ItemStack stackToDrop = player.getMainHandItem().copy();
                 player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-                player.drop(stackToDrop, false, false);
+                player.drop(stackToDrop, false, Prediction.SERVER_ONLY);
             }
         }
     }

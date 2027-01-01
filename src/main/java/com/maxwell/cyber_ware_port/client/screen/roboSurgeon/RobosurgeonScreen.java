@@ -359,8 +359,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
                     int itemX = slotX;
                     int itemY = redY + 1;
                     graphics.item(installedStack, itemX, itemY);
-                    var font = IClientItemExtensions.of(installedStack).getFont(installedStack, IClientItemExtensions.FontContext.ITEM_COUNT);
-                    graphics.itemDecorations(font != null ? font : this.font, installedStack, itemX, itemY, null);
+                    graphics.itemDecorations(this.font, installedStack, itemX, itemY, null);
                     if (mouseX >= itemX && mouseX < itemX + 16 && mouseY >= itemY && mouseY < itemY + 16) {
                         graphics.setTooltipForNextFrame(this.font, Screen.getTooltipFromItem(this.minecraft, installedStack), installedStack.getTooltipImage(), mouseX, mouseY);
                     }

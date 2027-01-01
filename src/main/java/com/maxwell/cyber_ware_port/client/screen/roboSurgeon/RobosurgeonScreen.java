@@ -395,7 +395,14 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
                         my >= this.topPos + slot.y && my < this.topPos + slot.y + 16) {
                     if (slot.index < RobosurgeonBlockEntity.TOTAL_SLOTS) {
                         ItemStack stack = slot.getItem();
-                        if (stack.isEmpty() || stack.getOrDefault(CyberWare.GHOST_COMPONENT.get(), false)) {
+                        // A carried item must reach AbstractContainerScreen so the menu can
+                        // replace a ghost placeholder and place the selected cyberware.
+                        if (!this.menu.getCarried().isEmpty()) {
+                            return super.mouseClicked(event, doubleClick);
+                        }
+                        // Empty slots have nothing to toggle. Ghost slots represent the
+                        // installed part and can be marked for removal with an empty cursor.
+                        if (!stack.isEmpty() && stack.getOrDefault(CyberWare.GHOST_COMPONENT.get(), false)) {
                             ClientPacketDistributor.sendToServer(new SurgeryGhostTogglePacket(this.menu.blockEntity.getBlockPos(), slot.index));
                             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 1.0F));
                             return true;

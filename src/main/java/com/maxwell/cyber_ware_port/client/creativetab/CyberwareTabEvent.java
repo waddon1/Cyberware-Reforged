@@ -29,8 +29,8 @@ public class CyberwareTabEvent {
     public static void onScreenInitPost(ScreenEvent.Init.Post event) {
         if (event.getScreen() instanceof CreativeModeInventoryScreen screen) {
             customTabs.clear();
-            int guiLeft = screen.getGuiLeft();
-            int guiTop = screen.getGuiTop();
+            int guiLeft = screen.getLeftPos();
+            int guiTop = screen.getTopPos();
             int buttonX = guiLeft - 21;
             CyberwareSideTabButton btn1 = new CyberwareSideTabButton(
                     buttonX, guiTop + 8, 17, 17,

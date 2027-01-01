@@ -154,8 +154,8 @@ public class CyberwareHudOverlay {
     }
 
     @SubscribeEvent
-    public static void onRenderGuiLayer(RenderGuiLayerEvent.Post event) {
-        if (!VanillaGuiLayers.HOTBAR.equals(event.getName())) return;
+    public static void onRenderGuiLayer(RenderHudLayerEvent.Post event) {
+        if (!VanillaHudLayers.HOTBAR.equals(event.getName())) return;
         Minecraft mc = Minecraft.getInstance();
         Player player = mc.player;
         if (player == null) return;

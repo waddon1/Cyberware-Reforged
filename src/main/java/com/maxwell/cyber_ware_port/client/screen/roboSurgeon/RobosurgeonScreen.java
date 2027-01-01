@@ -384,12 +384,12 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
         this.debugMouseY = my;
         this.debugClickX = mx;
         this.debugClickY = my;
-        this.debugInputState = "mouseClicked button=" + event.button();
+        this.debugInputState = "mouseClicked button=" + event.button() + " left=" + event.isLeftMouse();
         if (mx >= this.leftPos + 158 && mx < this.leftPos + 158 + 12 &&
                 my >= this.topPos + 6 && my < this.topPos + 6 + 10) {
             if (super.mouseClicked(event, doubleClick)) return true;
         }
-        if (event.button() == 0) {
+        if (event.isLeftMouse()) {
             for (Slot slot : this.menu.slots) {
                 if (mx >= this.leftPos + slot.x && mx < this.leftPos + slot.x + 16 &&
                         my >= this.topPos + slot.y && my < this.topPos + slot.y + 16) {
@@ -446,7 +446,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
-        if (this.potentialDrag && event.button() == 0) {
+        if (this.potentialDrag && event.isLeftMouse()) {
             double dragX = event.x() - this.dragStartX;
             double dragY = event.y() - this.dragStartY;
             // A click must remain a click; only begin rotating after an intentional drag.
@@ -464,7 +464,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     public boolean mouseReleased(MouseButtonEvent event) {
         this.debugMouseX = event.x();
         this.debugMouseY = event.y();
-        this.debugInputState = "mouseReleased button=" + event.button()
+        this.debugInputState = "mouseReleased button=" + event.button() + " left=" + event.isLeftMouse()
                 + " potentialDrag=" + this.potentialDrag + " dragging=" + this.isDraggingModel;
         if (event.button() == 0) {
             if (this.isDraggingModel) {

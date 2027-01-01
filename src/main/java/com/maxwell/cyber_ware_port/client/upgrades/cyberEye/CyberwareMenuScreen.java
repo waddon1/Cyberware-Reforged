@@ -254,7 +254,6 @@ public class CyberwareMenuScreen extends Screen {
         if (parts.isEmpty()) return;
         for (int i = 0; i < parts.size(); i++) {
             ToggleablePart part = parts.get(i);
-            double itemAngle = i * angleStep - Math.PI / 2;
             int x = partCenterX(centerX, i);
             int y = partCenterY(centerY, i);
 

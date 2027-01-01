@@ -45,7 +45,7 @@ public class BlueprintChestBlock extends HorizontalDirectionalBlock implements E
         if (!pLevel.isClientSide() && pPlayer instanceof ServerPlayer serverPlayer) {
             BlockEntity entity = pLevel.getBlockEntity(pPos);
             if (entity instanceof BlueprintChestBlockEntity be) {
-                serverPlayer.openMenu(be, buf -> buf.writeBlockPos(pPos));
+                serverPlayer.openMenu(be);
             } else {
                 throw new IllegalStateException("Our Container provider is missing!");
             }

@@ -71,7 +71,7 @@ public class CyberwareUserData extends SnapshotJournal<Integer> implements Energ
                 CompoundTag tag = buf.readNbt();
                 CyberwareUserData data = new CyberwareUserData();
                 if (tag != null) {
-                    var input = TagValueInput.create(ProblemReporter.DISCARDING, buf.registryAccess(), tag);
+                    var input = TagValueInput.create(ProblemReporter.DISCARDING, buf.registries(), tag);
                     data.deserialize(input);
                 }
                 return data;

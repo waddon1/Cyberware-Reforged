@@ -90,6 +90,9 @@ public class CyberwareMenuScreen extends Screen {
                 }
             }
         }
+        CyberWare.LOGGER.info("[Cyberware HUD] Opened menu: {} toggleable cyberware entries: {}",
+                parts.size(), parts.stream().map(part -> part.slotId + "=" + part.stack.getHoverName().getString()).toList());
+
         int boxWidth = 80;
         int boxHeight = 20;
         this.hexInput = new EditBox(this.font, centerX - boxWidth / 2, centerY + 30, boxWidth, boxHeight, Component.literal("Color Hex"));
@@ -253,8 +256,8 @@ public class CyberwareMenuScreen extends Screen {
         for (int i = 0; i < parts.size(); i++) {
             ToggleablePart part = parts.get(i);
             double itemAngle = i * angleStep - Math.PI / 2;
-            int x = centerX + (int) (ITEM_RADIUS * Math.cos(itemAngle));
-            int y = centerY + (int) (ITEM_RADIUS * Math.sin(itemAngle));
+            int x = partCenterX(centerX, i);
+            int y = partCenterY(centerY, i);
 
             ItemStack currentStack = ItemStack.EMPTY;
             if (this.minecraft.player != null) {
@@ -381,6 +384,8 @@ public class CyberwareMenuScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        CyberWare.LOGGER.info("[Cyberware HUD] Mouse click: button={}, x={}, y={}, screen={}x{}, entries={}",
+                event.button(), event.x(), event.y(), this.width, this.height, parts.size());
         if (buttonClick(event, doubleClick)) return true;
         return super.mouseClicked(event, doubleClick);
     }
@@ -480,10 +485,11 @@ public class CyberwareMenuScreen extends Screen {
                 double angleStep = 2 * Math.PI / parts.size();
                 for (int i = 0; i < parts.size(); i++) {
                     ToggleablePart part = parts.get(i);
-                    double itemAngle = i * angleStep - Math.PI / 2;
-                    int x = centerX + (int) (ITEM_RADIUS * Math.cos(itemAngle));
-                    int y = centerY + (int) (ITEM_RADIUS * Math.sin(itemAngle));
+                    int x = partCenterX(centerX, i);
+                    int y = partCenterY(centerY, i);
                     if (isInside(mouseX, mouseY, x - 12, y - 12, 24, 24)) {
+                        CyberWare.LOGGER.info("[Cyberware HUD] Sending toggle request: slot={}, item={}, click=({},{}), iconCenter=({},{})",
+                                part.slotId, part.stack.getHoverName().getString(), mouseX, mouseY, x, y);
                         ClientPacketDistributor.sendToServer(new ToggleCyberwarePacket(part.slotId));
                         playClickSound();
                         return true;
@@ -492,6 +498,16 @@ public class CyberwareMenuScreen extends Screen {
             }
         }
         return false;
+    }
+
+    private int partCenterX(int centerX, int index) {
+        double angle = index * (2 * Math.PI / parts.size()) - Math.PI / 2;
+        return centerX + (int) (ITEM_RADIUS * Math.cos(angle));
+    }
+
+    private int partCenterY(int centerY, int index) {
+        double angle = index * (2 * Math.PI / parts.size()) - Math.PI / 2;
+        return centerY + (int) (ITEM_RADIUS * Math.sin(angle));
     }
 
     private boolean isInside(double mx, double my, int x, int y, int w, int h) {

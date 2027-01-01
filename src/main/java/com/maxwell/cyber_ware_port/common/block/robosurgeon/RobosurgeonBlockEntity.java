@@ -94,7 +94,7 @@ public class RobosurgeonBlockEntity extends BlockEntity implements MenuProvider 
         }
         ServerPlayer serverPlayer = entity.findPatient(chamberPos);
         if (chamber.isOpen() || serverPlayer == null) {
-            if (debugTick) CyberWare.LOGGER.info("[Surgery debug] Chamber={} open={} patient={} progress={}", chamberPos, chamber.isOpen(), serverPlayer == null ? "none" : serverPlayer.getGameProfile().getName(), entity.progress);
+            if (debugTick) CyberWare.LOGGER.info("[Surgery debug] Chamber={} open={} patient={} progress={}", chamberPos, chamber.isOpen(), serverPlayer == null ? "none" : serverPlayer.getName().getString(), entity.progress);
             if (entity.progress > 0) {
                 entity.resetProgress();
                 syncProgress(entity, serverPlayer);
@@ -103,7 +103,7 @@ public class RobosurgeonBlockEntity extends BlockEntity implements MenuProvider 
         }
         boolean needsSurgery = entity.needsSurgery(serverPlayer);
         boolean requirementsMet = needsSurgery && entity.checkRequirements(serverPlayer);
-        if (debugTick) CyberWare.LOGGER.info("[Surgery debug] Chamber={} open=false patient={} needsSurgery={} requirementsMet={} progress={}/{}", chamberPos, serverPlayer.getGameProfile().getName(), needsSurgery, requirementsMet, entity.progress, entity.maxProgress);
+        if (debugTick) CyberWare.LOGGER.info("[Surgery debug] Chamber={} open=false patient={} needsSurgery={} requirementsMet={} progress={}/{}", chamberPos, serverPlayer.getName().getString(), needsSurgery, requirementsMet, entity.progress, entity.maxProgress);
         if (needsSurgery && requirementsMet) {
             entity.progress++;
             setChanged(level, pos, state);

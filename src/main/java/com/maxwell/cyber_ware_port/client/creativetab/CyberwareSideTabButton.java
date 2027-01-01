@@ -2,7 +2,6 @@ package com.maxwell.cyber_ware_port.client.creativetab;
 
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.network.chat.Component;
 
 public class CyberwareSideTabButton extends Button {
@@ -14,7 +13,6 @@ public class CyberwareSideTabButton extends Button {
     protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         if (this.isHovered()) {
             graphics.fill(
-                    RenderPipelines.GUI,
                     this.getX(),
                     this.getY(),
                     this.getX() + this.getWidth(),

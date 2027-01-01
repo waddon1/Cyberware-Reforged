@@ -69,7 +69,7 @@ public class CyberwareWorkbenchScreen extends AbstractContainerScreen<CyberwareW
         this.addRenderableWidget(toggleButton);
         this.addRenderableWidget(new AbstractWidget(this.leftPos + 40, this.topPos + 35, 18, 18, Component.empty()) {
             @Override
-            protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+            protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
                 ItemStack inputStack = menu.getSlot(CyberwareWorkbenchBlockEntity.INPUT_SLOT).getItem();
                 ItemStack blueprintStack = menu.getSlot(CyberwareWorkbenchBlockEntity.BLUEPRINT_SLOT).getItem();
                 ItemStack paperStack = menu.getSlot(CyberwareWorkbenchBlockEntity.PAPER_SLOT).getItem();
@@ -89,7 +89,7 @@ public class CyberwareWorkbenchScreen extends AbstractContainerScreen<CyberwareW
                         tooltip.add(Component.translatable("gui.cyber_ware_port.blueprint_chance", String.format("%.0f", chance * 100)).withStyle(ChatFormatting.GRAY));
                     }
                     if (!tooltip.isEmpty()) {
-                        graphics.setTooltipForNextFrame(Minecraft.getInstance().font, tooltip, Optional.empty(), ItemStack.EMPTY, mouseX, mouseY);
+                        graphics.setTooltipForNextFrame(Minecraft.getInstance().font, tooltip, Optional.empty(), ItemStack.EMPTY, graphics.mouseX(), graphics.mouseY());
                     }
                 }
             }
@@ -106,7 +106,7 @@ public class CyberwareWorkbenchScreen extends AbstractContainerScreen<CyberwareW
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         int guiX = this.leftPos;
         int guiY = this.topPos;
         if (this.menu.hasExtendedInventory && slideProgress > 0.01f) {
@@ -119,12 +119,12 @@ public class CyberwareWorkbenchScreen extends AbstractContainerScreen<CyberwareW
         }
         graphics.blit(GuiPipeline.TEXTURED, TEXTURE, guiX, guiY, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
         renderBlueprintGhosts(graphics, guiX, guiY);
-        super.extractContents(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
-        super.extractLabels(graphics, mouseX, mouseY);
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
+        super.extractLabels(graphics);
         if (this.menu.hasExtendedInventory && slideProgress > 0.8f && this.menu.getMaxPages() > 1) {
             int drawX = -(int) (61 * slideProgress) + 2 + 32;
             String text = (this.menu.getCurrentPage() + 1) + "/" + this.menu.getMaxPages();

@@ -5,7 +5,7 @@ import com.maxwell.cyber_ware_port.common.container.ScannerMenu;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
@@ -67,7 +67,7 @@ public class ScannerScreen extends AbstractContainerScreen<ScannerMenu> {
     public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
         int x = (this.width - this.imageWidth) / 2;
         int y = (this.height - this.imageHeight) / 2;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
         if (!logLines.isEmpty()) {
             Component line = logLines.get(logLines.size() - 1);
             int logColor = 0xFF55FFFF;
@@ -75,11 +75,11 @@ public class ScannerScreen extends AbstractContainerScreen<ScannerMenu> {
         }
         int barX = x + 4;
         int barY = y + 30;
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, barX, barY, 0, 166, 161, 8, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, barX, barY, 0, 166, 161, 8, 256, 256);
         int maxBarWidth = 161;
         int progressWidth = menu.getScaledProgress(maxBarWidth);
         if (progressWidth > 0) {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, barX, barY, 0, 175, progressWidth, 8, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, barX, barY, 0, 175, progressWidth, 8, 256, 256);
         }
         super.extractContents(graphics, mouseX, mouseY, a);
     }

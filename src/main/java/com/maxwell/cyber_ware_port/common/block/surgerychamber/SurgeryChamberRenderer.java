@@ -46,8 +46,8 @@ public class SurgeryChamberRenderer implements BlockEntityRenderer<SurgeryChambe
         }
         pPoseStack.pushPose();
         pPoseStack.translate(0.5D, 1.5D, 0.5D);
-        pPoseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
-        pPoseStack.mulPose(Axis.YP.rotationDegrees(state.facing.toYRot()));
+        pPoseStack.rotate(Axis.XP.rotationDegrees(180.0F));
+        pPoseStack.rotate(Axis.YP.rotationDegrees(state.facing.toYRot()));
         this.model.setupFromProgress(state.prevAnimationProgress, state.animationProgress, state.partialTicks);
         collector.submitModelPart(
                 this.model.root(),

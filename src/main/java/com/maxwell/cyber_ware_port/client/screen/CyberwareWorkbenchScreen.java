@@ -18,7 +18,7 @@ import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -111,13 +111,13 @@ public class CyberwareWorkbenchScreen extends AbstractContainerScreen<CyberwareW
         int guiY = this.topPos;
         if (this.menu.hasExtendedInventory && slideProgress > 0.01f) {
             int drawX = -(int) (61 * slideProgress) + 2;
-            graphics.blit(RenderPipelines.GUI_TEXTURED, COMPONENT_BOX_TEXTURE, guiX + drawX, guiY, 0, 0, 61, 141, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, COMPONENT_BOX_TEXTURE, guiX + drawX, guiY, 0, 0, 61, 141, 256, 256);
         }
         if (this.menu.hasBlueprintLibrary && slideProgress > 0.01f) {
             int drawX = 176 - 61 + (int) (61 * slideProgress);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, BLUEPRINT_PANEL_TEXTURE, guiX + drawX, guiY, 0, 0, 61, 141, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, BLUEPRINT_PANEL_TEXTURE, guiX + drawX, guiY, 0, 0, 61, 141, 256, 256);
         }
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, guiX, guiY, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
+        graphics.blit(GuiPipeline.TEXTURED, TEXTURE, guiX, guiY, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
         renderBlueprintGhosts(graphics, guiX, guiY);
         super.extractContents(graphics, mouseX, mouseY, a);
     }

@@ -317,7 +317,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     }
 
     private void drawMarkersAndAlerts(GuiGraphicsExtractor graphics, int guiX, int guiY, int mouseX, int mouseY) {
-        if (this.selectedPart != BodyPart.NONE && this.selectedMarker == null) {
+        if (this.selectedPart != BodyPart.NONE) {
             float radRot = (float) Math.toRadians(this.viewRotation) + (float) Math.PI;
             float sin = (float) Math.sin(radRot), cos = (float) Math.cos(radRot);
             float scaleFactor = currentScale / 16f;
@@ -392,7 +392,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
                     return super.mouseClicked(event, doubleClick);
                 }
             }
-            if (this.selectedPart != BodyPart.NONE && this.selectedMarker == null) {
+            if (this.selectedPart != BodyPart.NONE) {
                 if (checkMarkerClick(mx, my)) {
                     Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.2F, 1.0F));
                     return true;

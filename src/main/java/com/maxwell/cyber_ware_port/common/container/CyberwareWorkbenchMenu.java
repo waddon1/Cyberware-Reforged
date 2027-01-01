@@ -107,15 +107,15 @@ public class CyberwareWorkbenchMenu extends AbstractContainerMenu {
         this.blockEntity = (CyberwareWorkbenchBlockEntity) entity;
         this.level = inv.player.level();
         var handler = this.blockEntity.getItemHandler();
-        this.addSlot(new ResourceHandlerSlot(handler, handler::set, CyberwareWorkbenchBlockEntity.INPUT_SLOT, 15, 20));
-        this.addSlot(new ResourceHandlerSlot(handler, handler::set, CyberwareWorkbenchBlockEntity.PAPER_SLOT, 15, 53));
-        this.addSlot(new ResourceHandlerSlot(handler, handler::set, CyberwareWorkbenchBlockEntity.BLUEPRINT_SLOT, 115, 53));
+        this.addSlot(new ResourceHandlerSlot(handler, handler::set, CyberwareWorkbenchBlockEntity.INPUT_SLOT, 15, 20, Slot.Section.INPUT));
+        this.addSlot(new ResourceHandlerSlot(handler, handler::set, CyberwareWorkbenchBlockEntity.PAPER_SLOT, 15, 53, Slot.Section.INPUT));
+        this.addSlot(new ResourceHandlerSlot(handler, handler::set, CyberwareWorkbenchBlockEntity.BLUEPRINT_SLOT, 115, 53, Slot.Section.INPUT));
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 2; j++) {
-                this.addSlot(new ResourceHandlerSlot(handler, handler::set, CyberwareWorkbenchBlockEntity.OUTPUT_SLOT_START + (i * 2 + j), 71 + j * 18, 17 + i * 18));
+                this.addSlot(new ResourceHandlerSlot(handler, handler::set, CyberwareWorkbenchBlockEntity.OUTPUT_SLOT_START + (i * 2 + j), 71 + j * 18, 17 + i * 18, Slot.Section.CONTAINER));
             }
         }
-        this.addSlot(new ResourceHandlerSlot(handler, handler::set, CyberwareWorkbenchBlockEntity.SPECIAL_OUTPUT_SLOT, 141, 21));
+        this.addSlot(new ResourceHandlerSlot(handler, handler::set, CyberwareWorkbenchBlockEntity.SPECIAL_OUTPUT_SLOT, 141, 21, Slot.Section.RESULT));
         findAndAddExternalInventory();
         findAndAddBlueprintLibrary();
         addDataSlots(pageData);
@@ -136,7 +136,7 @@ public class CyberwareWorkbenchMenu extends AbstractContainerMenu {
                         var handler = box.getItemHandler();
                         List<Slot> currentBoxSlots = new ArrayList<>();
                         for (int i = 0; i < 18; i++) {
-                            Slot slot = new ResourceHandlerSlot(handler, handler::set, i, -10000, -10000);
+                            Slot slot = new ResourceHandlerSlot(handler, handler::set, i, -10000, -10000, Slot.Section.CONTAINER);
                             this.addSlot(slot);
                             currentBoxSlots.add(slot);
                         }
@@ -160,7 +160,7 @@ public class CyberwareWorkbenchMenu extends AbstractContainerMenu {
                         var handler = chest.getItemHandler();
                         List<Slot> currentChestSlots = new ArrayList<>();
                         for (int i = 0; i < 18; i++) {
-                            Slot slot = new ResourceHandlerSlot(handler, handler::set, i, -10000, -10000) {
+                            Slot slot = new ResourceHandlerSlot(handler, handler::set, i, -10000, -10000, Slot.Section.CONTAINER) {
                                 @Override
                                 public boolean mayPlace(@NotNull ItemStack s) {
                                     return s.getItem() instanceof BlueprintItem;
@@ -268,14 +268,14 @@ public class CyberwareWorkbenchMenu extends AbstractContainerMenu {
     private void addPlayerInventory(Inventory playerInventory) {
         for (int i = 0; i < 3; ++i) {
             for (int l = 0; l < 9; ++l) {
-                this.addSlot(new Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, 84 + i * 18));
+                this.addSlot(new Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, 84 + i * 18), Slot.Section.INVENTORY));
             }
         }
     }
 
     private void addPlayerHotbar(Inventory playerInventory) {
         for (int i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 142));
+            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 142), Slot.Section.HOTBAR));
         }
     }
 

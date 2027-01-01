@@ -5,7 +5,6 @@ import com.maxwell.cyber_ware_port.common.util.CyberwareTabState;
 import com.maxwell.cyber_ware_port.init.ModItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.CreativeModeTab;
 import net.neoforged.api.distmarker.Dist;
@@ -69,18 +68,7 @@ public class CyberwareTabEvent {
                 int panelX = guiLeft - 28;
                 g.pose().pushMatrix();
                 g.nextStratum();
-                g.blit(
-                        RenderPipelines.GUI_TEXTURED,
-                        TAB_TEXTURE,
-                        panelX,
-                        guiTop,
-                        0.0F,
-                        0.0F,
-                        28,
-                        128,
-                        256,
-                        256
-                );
+                g.blit(TAB_TEXTURE, panelX, guiTop, panelX + 28, guiTop + 128, 0.0F, 28.0F / 256.0F, 0.0F, 128.0F / 256.0F);
                 g.pose().popMatrix();
             }
         }
@@ -103,7 +91,7 @@ public class CyberwareTabEvent {
                     mc.options.operatorItemsTab().get(),
                     mc.player.level().registryAccess()
             ));
-            mc.setScreen(new CreativeModeInventoryScreen(
+            mc.gui.setScreen(new CreativeModeInventoryScreen(
                     mc.player,
                     mc.player.connection.enabledFeatures(),
                     mc.options.operatorItemsTab().get()

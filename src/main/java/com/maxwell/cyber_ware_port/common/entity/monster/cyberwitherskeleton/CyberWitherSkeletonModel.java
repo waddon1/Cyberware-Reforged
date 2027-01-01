@@ -59,7 +59,7 @@ public class CyberWitherSkeletonModel<S extends CyberWitherSkeletonRenderState> 
                 this.leftArm.xRot -= 0.05F;
                 this.leftArm.yRot += 0.3F;
             } else {
-                float attackTime = state.attackTime;
+                float attackTime = state.swingAnimation;
                 float sin1 = Mth.sin(attackTime * (float) Math.PI);
                 float sin2 = Mth.sin((1.0F - (1.0F - attackTime) * (1.0F - attackTime)) * (float) Math.PI);
                 this.rightArm.zRot = 0.0F;

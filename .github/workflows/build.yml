@@ -8,6 +8,10 @@ on:
     branches:
       - 26.4.1-dev
 
+concurrency:
+  group: cyberware-26.4.1-build-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

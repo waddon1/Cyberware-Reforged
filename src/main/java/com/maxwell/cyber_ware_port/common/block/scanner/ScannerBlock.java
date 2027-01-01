@@ -49,7 +49,7 @@ public class ScannerBlock extends HorizontalDirectionalBlock implements EntityBl
         if (!pLevel.isClientSide() && pPlayer instanceof ServerPlayer serverPlayer) {
             BlockEntity entity = pLevel.getBlockEntity(pPos);
             if (entity instanceof ScannerBlockEntity scanner) {
-                serverPlayer.openMenu(scanner, buf -> buf.writeBlockPos(pPos));
+                serverPlayer.openMenu(scanner);
             }
         }
         return InteractionResult.SUCCESS;

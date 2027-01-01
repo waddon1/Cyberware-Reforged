@@ -482,7 +482,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
             if (mouseX >= (hX - halfW) && mouseX <= (hX + halfW) &&
                     mouseY >= (hY - halfH) && mouseY <= (hY + halfH)) {
                 this.selectedPart = part;
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 updateSlotPositions();
                 return true;
             }

@@ -5,6 +5,7 @@ import com.maxwell.cyber_ware_port.api.json.CyberwareAPI;
 import com.maxwell.cyber_ware_port.common.item.base.BodyPartType;
 import com.maxwell.cyber_ware_port.common.item.base.ICyberware;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -62,7 +63,7 @@ public class SurgeryManager {
             stack.remove(CyberWare.REMOVAL_COMPONENT.get());
 
             if (!player.getInventory().add(stack)) {
-                ItemEntity itemEntity = player.drop(stack, false);
+                ItemEntity itemEntity = player.drop(stack, false, Prediction.PREDICTED);
                 if (itemEntity != null) {
                     itemEntity.setNoPickUpDelay();
                     itemEntity.setUnlimitedLifetime();

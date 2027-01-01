@@ -14,6 +14,7 @@ import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import org.jetbrains.annotations.NotNull;
 
@@ -77,35 +78,35 @@ public class RobosurgeonMenu extends AbstractContainerMenu {
 
     @Override
     public void clicked(int slotId, int buttonNum, ContainerInput containerInput, Player player) {
-        if (slotId >= 0 && slotId < RobosurgeonBlockEntity.TOTAL_SLOTS) {
+        if (slotId >= 0 && slotId < RobosurgeonBlockEntity.TOTAL_SLOTS
+                && (buttonNum == 0 || buttonNum == 1)) {
             Slot slot = this.getSlot(slotId);
-            ItemStack stackInSlot = slot.getItem();
+            ItemStack existing = blockEntity.getItemHandler().getResource(slotId)
+                    .toStack(blockEntity.getItemHandler().getAmountAsInt(slotId));
             ItemStack carried = getCarried();
 
-            // Ghost stacks are visual placeholders for the patient's installed
-            // cyberware. Replace them directly instead of clearing the handler
-            // and relying on vanilla's second placement pass, which can leave
-            // the cursor stack untouched when the resource slot rejects it.
-            if (stackInSlot.getOrDefault(CyberWare.GHOST_COMPONENT.get(), false)
-                    && !carried.isEmpty() && (buttonNum == 0 || buttonNum == 1)) {
+            // The blue surgery slots are backed by a ResourceHandler. Write to
+            // that handler directly: StackCopySlot#set uses a client-side cache,
+            // which is not a reliable mutation boundary for this server-owned
+            // surgery inventory.
+            if (!carried.isEmpty()
+                    && (existing.isEmpty() || existing.getOrDefault(CyberWare.GHOST_COMPONENT.get(), false))) {
                 if (!slot.mayPlace(carried)) {
                     return;
                 }
 
-                int amount = buttonNum == 1 ? 1 : Math.min(carried.getCount(), slot.getMaxStackSize());
-                if (amount <= 0) {
-                    return;
-                }
+                int amount = buttonNum == 1 ? 1 : Math.min(carried.getCount(), slot.getMaxStackSize(carried));
+                if (amount <= 0) return;
 
                 ItemStack placed = carried.copy();
                 placed.setCount(amount);
-                slot.set(placed);
+                blockEntity.getItemHandler().set(slotId, ItemResource.of(placed), amount);
 
                 ItemStack remainder = carried.copy();
                 remainder.shrink(amount);
                 setCarried(remainder.isEmpty() ? ItemStack.EMPTY : remainder);
-                slot.setChanged();
-                this.blockEntity.setChanged();
+                blockEntity.setChanged();
+                broadcastChanges();
                 return;
             }
         }

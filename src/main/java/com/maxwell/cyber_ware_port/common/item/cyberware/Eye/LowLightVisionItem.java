@@ -30,7 +30,7 @@ public class LowLightVisionItem extends CyberwareItem {
     @Override
     public void onSystemTick(LivingEntity wearer, ItemStack stack) {
         if (isActive(stack)) {
-            wearer.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 300, 0, false, false));
+            wearer.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 2, 0, false, false));
         }
     }
 }

@@ -1,6 +1,5 @@
 package com.maxwell.cyber_ware_port.common.block.component_box;
 
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -31,18 +30,12 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class ComponentBoxBlock extends HorizontalDirectionalBlock implements EntityBlock {
-    public static final MapCodec<ComponentBoxBlock> CODEC = simpleCodec(ComponentBoxBlock::new);
     private static final VoxelShape SHAPE_NS = Block.box(1, 0, 4, 15, 11, 12);
     private static final VoxelShape SHAPE_EW = Block.box(4, 0, 1, 12, 11, 15);
 
     public ComponentBoxBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected @NotNull MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

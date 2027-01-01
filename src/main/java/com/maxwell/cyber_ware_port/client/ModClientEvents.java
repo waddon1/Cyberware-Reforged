@@ -1,6 +1,7 @@
 package com.maxwell.cyber_ware_port.client;
 
 import com.maxwell.cyber_ware_port.CyberWare;
+import com.maxwell.cyber_ware_port.datagen.IsScavengedProperty;
 import com.maxwell.cyber_ware_port.client.screen.BlueprintChestScreen;
 import com.maxwell.cyber_ware_port.client.screen.ComponentBoxScreen;
 import com.maxwell.cyber_ware_port.client.screen.CyberwareWorkbenchScreen;
@@ -34,36 +35,49 @@ import com.maxwell.cyber_ware_port.common.item.CyberSkullType;
 import com.maxwell.cyber_ware_port.init.ModBlockEntities;
 import com.maxwell.cyber_ware_port.init.ModEntities;
 import com.maxwell.cyber_ware_port.init.ModMenuTypes;
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.object.skull.SkullModel;
 import net.minecraft.resources.Identifier;
+import net.minecraft.core.Registry;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 
 @EventBusSubscriber(modid = CyberWare.MODID, value = Dist.CLIENT)
 public class ModClientEvents {
+    static {
+        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, ModBlockEntities.SURGERY_CHAMBER.getId(), SurgeryChamberRenderer::new);
+        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, ModBlockEntities.CYBERWARE_WORKBENCH.getId(), CyberwareWorkbenchRenderer::new);
+        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, ModBlockEntities.SCANNER.getId(), ScannerBlockRenderer::new);
+        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, ModBlockEntities.RADIO_TOWER_CORE.getId(), RadioTowerRenderer::new);
+        Registry.register(BuiltInClientRegistries.BLOCK_ENTITY_RENDERER, ModBlockEntities.CYBER_SKULL.getId(), CyberSkullRenderer::new);
+
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.CYBER_ZOMBIE.getId(), CyberZombieRenderer::new);
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.PLAYER_INTERNAL_PARTS.getId(), PlayerTempRenderer::new);
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.CYBER_SKELETON.getId(), CyberSkeletonRenderer::new);
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.CYBER_WITHER_SKELETON.getId(), CyberWitherSkeletonRenderer::new);
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.CYBER_CREEPER.getId(), CyberCreeperRenderer::new);
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, ModEntities.CYBER_WITHER.getId(), CyberWitherBossRenderer::new);
+
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN, ModMenuTypes.ROBO_SURGEON_MENU.getId(), RobosurgeonScreen::new);
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN, ModMenuTypes.CYBERWARE_WORKBENCH_MENU.getId(), CyberwareWorkbenchScreen::new);
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN, ModMenuTypes.SCANNER_MENU.getId(), ScannerScreen::new);
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN, ModMenuTypes.COMPONENT_BOX_MENU.getId(), ComponentBoxScreen::new);
+        Registry.register(BuiltInClientRegistries.MENU_SCREEN, ModMenuTypes.BLUEPRINT_CHEST_MENU.getId(), BlueprintChestScreen::new);
+
+        Registry.register(BuiltInClientRegistries.SPECIAL_MODEL_RENDERER_TYPE,
+                Identifier.fromNamespaceAndPath(CyberWare.MODID, "cyber_skull"),
+                CyberSkullItemRenderer.Unbaked.MAP_CODEC);
+        Registry.register(BuiltInClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE,
+                Identifier.fromNamespaceAndPath(CyberWare.MODID, "is_scavenged"),
+                IsScavengedProperty.CODEC);
+    }
+
     public static final ModelLayerLocation CYBER_SKULL_LAYER = new ModelLayerLocation(
             Identifier.fromNamespaceAndPath(CyberWare.MODID, "cyber_wither_skeleton_skull"), "main");
     private static final Identifier CYBER_WITHER_SKELETON_TEXTURE = Identifier.fromNamespaceAndPath(CyberWare.MODID, "textures/entity/cyber_wither_skeleton.png");
-
-    @SubscribeEvent
-    public static void onRegisterRenderers(final EntityRenderersEvent.RegisterRenderers event) {
-        event.registerBlockEntityRenderer(ModBlockEntities.SURGERY_CHAMBER.get(), SurgeryChamberRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.CYBERWARE_WORKBENCH.get(), CyberwareWorkbenchRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.SCANNER.get(), ScannerBlockRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.RADIO_TOWER_CORE.get(), RadioTowerRenderer::new);
-        event.registerEntityRenderer(ModEntities.CYBER_ZOMBIE.get(), CyberZombieRenderer::new);
-        event.registerEntityRenderer(ModEntities.PLAYER_INTERNAL_PARTS.get(), PlayerTempRenderer::new);
-        event.registerEntityRenderer(ModEntities.CYBER_SKELETON.get(), CyberSkeletonRenderer::new);
-        event.registerEntityRenderer(ModEntities.CYBER_WITHER_SKELETON.get(), CyberWitherSkeletonRenderer::new);
-        event.registerEntityRenderer(ModEntities.CYBER_CREEPER.get(), CyberCreeperRenderer::new);
-        event.registerEntityRenderer(ModEntities.CYBER_WITHER.get(), CyberWitherBossRenderer::new);
-        event.registerBlockEntityRenderer(ModBlockEntities.CYBER_SKULL.get(), CyberSkullRenderer::new);
-    }
 
     @SubscribeEvent
     public static void onRegisterLayerDefinitions(final EntityRenderersEvent.RegisterLayerDefinitions event) {
@@ -90,23 +104,6 @@ public class ModClientEvents {
                 CYBER_SKULL_LAYER,
                 SkullModel::new,
                 CYBER_WITHER_SKELETON_TEXTURE
-        );
-    }
-
-    @SubscribeEvent
-    public static void registerScreens(RegisterMenuScreensEvent event) {
-        event.register(ModMenuTypes.ROBO_SURGEON_MENU.get(), RobosurgeonScreen::new);
-        event.register(ModMenuTypes.CYBERWARE_WORKBENCH_MENU.get(), CyberwareWorkbenchScreen::new);
-        event.register(ModMenuTypes.SCANNER_MENU.get(), ScannerScreen::new);
-        event.register(ModMenuTypes.COMPONENT_BOX_MENU.get(), ComponentBoxScreen::new);
-        event.register(ModMenuTypes.BLUEPRINT_CHEST_MENU.get(), BlueprintChestScreen::new);
-    }
-
-    @SubscribeEvent
-    public static void onRegisterSpecialModelRenderers(RegisterSpecialModelRendererEvent event) {
-        event.register(
-                Identifier.fromNamespaceAndPath(CyberWare.MODID, "cyber_skull"),
-                CyberSkullItemRenderer.Unbaked.MAP_CODEC
         );
     }
 

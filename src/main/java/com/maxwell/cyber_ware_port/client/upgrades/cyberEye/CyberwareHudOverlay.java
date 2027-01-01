@@ -107,7 +107,7 @@ public class CyberwareHudOverlay {
         if (bootTicks > 0) bootTicks--;
         if (shutdownTicks > 0) shutdownTicks--;
 
-        boolean isMoveMode = mc.screen instanceof CyberwareMenuScreen menu && menu.isHudMoveMode;
+        boolean isMoveMode = mc.gui.screen() instanceof CyberwareMenuScreen menu && menu.isHudMoveMode;
         Set<Integer> currentInactive = getInactiveSlotIds(userData);
 
         for (int slotId : currentInactive) {

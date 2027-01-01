@@ -70,10 +70,7 @@ public class ComponentBoxBlock extends HorizontalDirectionalBlock implements Ent
     protected @NotNull InteractionResult useWithoutItem(@NotNull BlockState pState, Level pLevel, @NotNull BlockPos pPos, @NotNull Player pPlayer, @NotNull BlockHitResult pHit) {
         if (!pLevel.isClientSide() && pPlayer instanceof ServerPlayer serverPlayer) {
             if (pLevel.getBlockEntity(pPos) instanceof ComponentBoxBlockEntity boxEntity) {
-                serverPlayer.openMenu(boxEntity, buffer -> {
-                    buffer.writeBoolean(true);
-                    buffer.writeBlockPos(pPos);
-                });
+                serverPlayer.openMenu(boxEntity);
             }
         }
         return InteractionResult.SUCCESS;

@@ -32,7 +32,6 @@ import net.neoforged.neoforge.client.event.RenderPlayerEvent;
 import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 import java.util.Set;
@@ -84,7 +83,7 @@ public class ForgeClientEvents {
         if (cyberware != null) {
             Identifier registryName = BuiltInRegistries.ITEM.getKey(item);
             if (registryName.getPath().contains("body_part")) return;
-            boolean isShiftDown = InputConstants.isKeyDown(Minecraft.getInstance().getWindow(), GLFW.GLFW_KEY_LEFT_SHIFT);
+            boolean isShiftDown = InputConstants.isKeyDown(InputConstants.KEY_LSHIFT);
             if (!isShiftDown) {
                 tooltip.add(Component.empty());
                 tooltip.add(Component.translatable("cyberware.tooltip.shiftPrompt", Component.translatable("key.keyboard.shift")).withStyle(ChatFormatting.DARK_GRAY, ChatFormatting.ITALIC));
@@ -153,7 +152,7 @@ public class ForgeClientEvents {
                 player.sendOverlayMessage(Component.translatable("message.cyber_ware_port.no_hud_installed"));
             }
         }
-        if (event.getKey() == mc.options.keyJump.getKey().getValue() && event.getAction() == GLFW.GLFW_PRESS) {
+        if (event.getKey() == mc.options.keyJump.getKey().getValue() && event.getAction() == InputConstants.PRESS) {
             if (!player.onGround() && !player.isCreative() && !player.isSpectator()) {
                 CyberwareUserData data = player.getData(CyberwareCapabilityProvider.CYBERWARE_DATA.get());
                 ItemStack actuatorStack = getInstalledStack(data, ModItems.LINEAR_ACTUATORS.get());

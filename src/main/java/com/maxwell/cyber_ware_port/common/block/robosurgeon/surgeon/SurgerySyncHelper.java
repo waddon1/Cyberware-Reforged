@@ -25,17 +25,11 @@ public class SurgerySyncHelper {
             } else {
 
                 ItemStack ghost = createGhost(b);
-
-
                 boolean currentIsRemoving = t.getOrDefault(CyberWare.REMOVAL_COMPONENT.get(), false);
-
-
                 ghost.set(CyberWare.REMOVAL_COMPONENT.get(), currentIsRemoving);
 
                 if (!ItemStack.matches(t, ghost)) {
-
-                    ItemStack freshGhost = createGhost(b);
-                    table.set(i, ItemResource.of(freshGhost), freshGhost.getCount());
+                    table.set(i, ItemResource.of(ghost), ghost.getCount());
                     changed = true;
                 }
             }

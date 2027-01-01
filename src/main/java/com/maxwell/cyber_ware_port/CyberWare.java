@@ -1,5 +1,7 @@
 package com.maxwell.cyber_ware_port;
 
+import com.maxwell.cyber_ware_port.client.ModClientEvents;
+
 import com.maxwell.cyber_ware_port.common.capability.CyberwareCapabilityProvider;
 import com.maxwell.cyber_ware_port.common.network.A_PacketHandler;
 import com.maxwell.cyber_ware_port.config.CyberwareConfig;

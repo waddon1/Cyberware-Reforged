@@ -29,7 +29,7 @@ public class BlueprintChestMenu extends AbstractContainerMenu {
         var handler = this.blockEntity.getItemHandler();
         for (int row = 0; row < 2; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new ResourceHandlerSlot(handler, handler::set, col + row * 9, 8 + col * 18, 18 + row * 18) {
+                this.addSlot(new ResourceHandlerSlot(handler, handler::set, col + row * 9, 8 + col * 18, 18 + row * 18, Slot.Section.CONTAINER) {
                     @Override
                     public boolean mayPlace(@NotNull ItemStack stack) {
                         return stack.getItem() instanceof BlueprintItem;
@@ -77,14 +77,14 @@ public class BlueprintChestMenu extends AbstractContainerMenu {
     private void addPlayerInventory(Inventory playerInventory) {
         for (int i = 0; i < 3; ++i) {
             for (int l = 0; l < 9; ++l) {
-                this.addSlot(new Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, 68 + i * 18));
+                this.addSlot(new Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, 68 + i * 18), Slot.Section.INVENTORY));
             }
         }
     }
 
     private void addPlayerHotbar(Inventory playerInventory) {
         for (int i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 126));
+            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 126), Slot.Section.HOTBAR));
         }
     }
 }

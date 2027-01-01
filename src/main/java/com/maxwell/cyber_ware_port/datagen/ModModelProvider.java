@@ -19,7 +19,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 
 public class ModModelProvider extends ModelProvider {
     public ModModelProvider(PackOutput output) {
-        super(output, CyberWare.MODID);
+        super(output);
     }
 
     @Override

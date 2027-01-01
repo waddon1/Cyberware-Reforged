@@ -168,7 +168,7 @@ public class CyberwareHudOverlay {
             return;
         }
 
-        boolean isMoveMode = mc.screen instanceof CyberwareMenuScreen menu && menu.isHudMoveMode;
+        boolean isMoveMode = mc.gui.screen() instanceof CyberwareMenuScreen menu && menu.isHudMoveMode;
         RandomSource rand = mc.level != null ? mc.level.getRandom() : RandomSource.create();
 
         int jitterX = 0;

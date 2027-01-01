@@ -384,7 +384,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
                         ItemStack stack = slot.getItem();
                         if (stack.isEmpty() || stack.getOrDefault(CyberWare.GHOST_COMPONENT.get(), false)) {
                             ClientPacketDistributor.sendToServer(new SurgeryGhostTogglePacket(this.menu.blockEntity.getBlockPos(), slot.index));
-                            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 1.0F));
                             return true;
                         }
                     }
@@ -393,7 +393,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
             }
             if (this.selectedPart != BodyPart.NONE && this.selectedMarker == null) {
                 if (checkMarkerClick(mx, my)) {
-                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.2F));
+                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.2F, 1.0F));
                     return true;
                 }
             }
@@ -454,7 +454,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
                     this.selectedPart = BodyPart.NONE;
                     this.selectedMarker = null;
                     updateSlotPositions();
-                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 0.8F));
+                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 0.8F, 1.0F));
                 }
                 this.potentialDrag = false;
                 return true;
@@ -480,7 +480,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
             if (mouseX >= (hX - halfW) && mouseX <= (hX + halfW) &&
                     mouseY >= (hY - halfH) && mouseY <= (hY + halfH)) {
                 this.selectedPart = part;
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 1.0F));
                 updateSlotPositions();
                 return true;
             }

@@ -91,7 +91,7 @@ public class CyberwareWorkbenchBlock extends HorizontalDirectionalBlock implemen
         if (!pLevel.isClientSide() && pPlayer instanceof ServerPlayer serverPlayer) {
             BlockEntity entity = pLevel.getBlockEntity(pPos);
             if (entity instanceof CyberwareWorkbenchBlockEntity workbench) {
-                serverPlayer.openMenu(workbench, buf -> buf.writeBlockPos(pPos));
+                serverPlayer.openMenu(workbench);
             } else {
                 throw new IllegalStateException("Our Container provider is missing!");
             }

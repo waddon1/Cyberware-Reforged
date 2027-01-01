@@ -23,7 +23,7 @@ public class CyberWare {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public CyberWare(IEventBus modEventBus, ModContainer modContainer) {
-        if (FMLEnvironment.dist == Dist.CLIENT) {
+        if (FMLEnvironment.getDist() == Dist.CLIENT) {
             ModClientEvents.register(modEventBus);
         }
         registerStep("recipe registration", () -> ModRecipes.register(modEventBus));

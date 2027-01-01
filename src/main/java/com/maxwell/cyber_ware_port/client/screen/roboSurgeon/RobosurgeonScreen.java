@@ -350,7 +350,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
         if (this.selectedMarker != null && this.minecraft.player != null) {
             int slotCount = this.selectedMarker.relatedSlots().length;
             int uiWidth = (18 * slotCount) + (2 * (slotCount - 1));
-            int uiX = this.leftPos + (GUI_WIDTH - uiWidth) / 2;
+            int uiX = this.leftPos + Math.max(0, (GUI_WIDTH - uiWidth) / 2);
 
             var data = this.minecraft.player.getData(CyberwareCapabilityProvider.CYBERWARE_DATA.get());
             var installed = data.getInstalledCyberware();
@@ -581,25 +581,46 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     }
 
     private void updateSlotPositions() {
-        for (int i = 0; i < RobosurgeonBlockEntity.TOTAL_SLOTS; i++) {
-            if (i < this.menu.slots.size()) setSlotPos(this.menu.getSlot(i), 20000, 20000);
-        }
+        int totalSlots = RobosurgeonBlockEntity.TOTAL_SLOTS;
+        int[] targetX = new int[totalSlots];
+        int[] targetY = new int[totalSlots];
+        java.util.Arrays.fill(targetX, 20000);
+        java.util.Arrays.fill(targetY, 20000);
+
         if (this.selectedMarker != null) {
             int slotCount = this.selectedMarker.relatedSlots().length;
             int uiWidth = (18 * slotCount) + (2 * (slotCount - 1));
-            int uiX = (this.imageWidth - uiWidth) / 2;
+            int uiX = Math.max(0, (this.imageWidth - uiWidth) / 2);
             for (int i = 0; i < slotCount; i++) {
                 int slotId = this.selectedMarker.relatedSlots()[i];
-                if (slotId < this.menu.slots.size()) setSlotPos(this.menu.getSlot(slotId), uiX + (i * 20), 105);
+                if (slotId >= 0 && slotId < totalSlots) {
+                    targetX[slotId] = uiX + (i * 20);
+                    targetY[slotId] = 105;
+                }
             }
+        }
+
+        boolean changed = false;
+        for (int i = 0; i < totalSlots && i < this.menu.slots.size(); i++) {
+            changed |= setSlotPos(this.menu.getSlot(i), targetX[i], targetY[i]);
+        }
+
+        // 26.4 builds slot hit-test widgets from the Slot coordinates. Rebuild
+        // those widgets whenever the Robosurgeon moves its dynamic slots.
+        if (changed) {
+            updateSlotWidgets();
         }
     }
 
-    private void setSlotPos(Slot slot, int x, int y) {
+    private boolean setSlotPos(Slot slot, int x, int y) {
+        if (slot.x == x && slot.y == y) return false;
         try {
             slotX.set(slot, x);
             slotY.set(slot, y);
+            return true;
         } catch (Exception e) {
+            CyberWare.LOGGER.error("[Robosurgeon] Failed to update slot position", e);
+            return false;
         }
     }
 

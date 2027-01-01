@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -45,10 +46,10 @@ public class ScannerBlock extends HorizontalDirectionalBlock implements EntityBl
 
     @Override
     protected InteractionResult useWithoutItem(BlockState pState, Level pLevel, BlockPos pPos, Player pPlayer, BlockHitResult pHit) {
-        if (!pLevel.isClientSide()) {
+        if (!pLevel.isClientSide() && pPlayer instanceof ServerPlayer serverPlayer) {
             BlockEntity entity = pLevel.getBlockEntity(pPos);
             if (entity instanceof ScannerBlockEntity scanner) {
-                pPlayer.openMenu(scanner, pPos);
+                serverPlayer.openMenu(scanner, buf -> buf.writeBlockPos(pPos));
             }
         }
         return InteractionResult.SUCCESS;

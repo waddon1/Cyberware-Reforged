@@ -37,6 +37,9 @@ import com.maxwell.cyber_ware_port.init.ModEntities;
 import com.maxwell.cyber_ware_port.init.ModMenuTypes;
 import net.minecraft.client.core.registries.BuiltInClientRegistries;
 import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.MenuAccess;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -92,8 +95,8 @@ public class ModClientEvents {
         Registry.register(BuiltInClientRegistries.ENTITY_RENDERER, id, provider);
     }
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
-    private static void registerMenuScreen(Identifier id, MenuScreens.ScreenConstructor screen) {
+    private static <T extends AbstractContainerMenu, U extends Screen & MenuAccess<T>> void registerMenuScreen(
+            Identifier id, MenuScreens.ScreenConstructor<T, U> screen) {
         Registry.register(BuiltInClientRegistries.MENU_SCREEN, id, screen);
     }
 

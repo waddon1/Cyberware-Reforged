@@ -12,6 +12,8 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 @EventBusSubscriber(modid = CyberWare.MODID)
@@ -35,7 +37,7 @@ public class CyberwareCapabilityProvider {
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerEntity(
                 Capabilities.Energy.ENTITY,
-                net.minecraft.world.entity.EntityType.PLAYER,
+                BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("player")),
                 (player, side) -> player.getData(CYBERWARE_DATA.get())
         );
         event.registerBlockEntity(

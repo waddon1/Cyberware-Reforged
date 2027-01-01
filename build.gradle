@@ -115,11 +115,11 @@ configurations {
 }
 
 dependencies {
-    implementation "curse.maven:jei-238222:7920926"
-    implementation "curse.maven:waystones-245755:7976460"
-    implementation "curse.maven:balm-531761:7959844"
-    implementation "curse.maven:shogi-1475746:7939269"
-    implementation "curse.maven:pipez-443900:7904268"
+    implementation "curse.maven:jei-238222:10467788"
+    implementation "curse.maven:waystones-245755:10145860"
+    implementation "curse.maven:balm-531761:10227845"
+    implementation "curse.maven:shogi-1475746:10147067"
+    implementation "curse.maven:pipez-443900:10681918"
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.

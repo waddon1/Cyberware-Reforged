@@ -75,7 +75,7 @@ public class ComponentBoxMenu extends AbstractContainerMenu {
     private void addBoxSlots(ItemStacksResourceHandler handler) {
         for (int row = 0; row < 2; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new ResourceHandlerSlot(handler, handler::set, col + row * 9, 8 + col * 18, 18 + row * 18));
+                this.addSlot(new ResourceHandlerSlot(handler, handler::set, col + row * 9, 8 + col * 18, 18 + row * 18, Slot.Section.CONTAINER));
             }
         }
     }
@@ -84,11 +84,11 @@ public class ComponentBoxMenu extends AbstractContainerMenu {
         int yOffset = 68;
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(playerInv, col + row * 9 + 9, 8 + col * 18, yOffset + row * 18));
+                this.addSlot(new Slot(playerInv, col + row * 9 + 9, 8 + col * 18, yOffset + row * 18), Slot.Section.INVENTORY));
             }
         }
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(playerInv, col, 8 + col * 18, yOffset + 58));
+            this.addSlot(new Slot(playerInv, col, 8 + col * 18, yOffset + 58), Slot.Section.HOTBAR));
         }
     }
 

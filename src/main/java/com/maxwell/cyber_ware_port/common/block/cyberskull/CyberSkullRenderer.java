@@ -35,7 +35,7 @@ public class CyberSkullRenderer implements BlockEntityRenderer<CyberSkullBlockEn
         BlockEntityRenderState.extractBase(blockEntity, state, breakProgress);
         state.animationProgress = blockEntity.getAnimation(partialTicks);
         BlockState blockState = blockEntity.getBlockState();
-        state.skullType = ((com.maxwell.cyber_ware_port.common.block.cyberskull.CyberSkullBlock) blockState.getBlock()).getType();
+        state.skullType = ((net.minecraft.world.level.block.SkullBlock) blockState.getBlock()).getType();
         if (blockState.getBlock() instanceof net.minecraft.world.level.block.WallSkullBlock) {
             state.transformation = SkullBlockRenderer.TRANSFORMATIONS.wallTransformation(blockState.getValue(net.minecraft.world.level.block.WallSkullBlock.FACING));
         } else {

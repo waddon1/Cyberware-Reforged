@@ -28,7 +28,6 @@ public record DoubleJumpPacket() implements CustomPacketPayload {
                 if (data.isCyberwareInstalled(ModItems.LINEAR_ACTUATORS.get())
                         && !player.getPersistentData().getBooleanOr("cyberware_double_jumped", false)) {
                     LinearActuatorsItem.performDoubleJump(player);
-                    player.hurtMarked = true;
                 }
             }
         });

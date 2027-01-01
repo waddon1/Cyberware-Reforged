@@ -1,7 +1,6 @@
 package com.maxwell.cyber_ware_port.common.block.surgerychamber;
 
 import com.maxwell.cyber_ware_port.init.ModBlockEntities;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.RandomSource;
@@ -36,7 +35,6 @@ import java.util.Map;
 public class SurgeryChamberBlock extends HorizontalDirectionalBlock implements EntityBlock {
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
-    public static final MapCodec<SurgeryChamberBlock> CODEC = simpleCodec(SurgeryChamberBlock::new);
     private static final Map<Direction, VoxelShape> LOWER_SHAPES_OPEN = new EnumMap<>(Direction.class);
     private static final Map<Direction, VoxelShape> UPPER_SHAPES_OPEN = new EnumMap<>(Direction.class);
     private static final Map<Direction, VoxelShape> LOWER_SHAPES_CLOSED = new EnumMap<>(Direction.class);
@@ -90,11 +88,6 @@ public class SurgeryChamberBlock extends HorizontalDirectionalBlock implements E
             buffer[1] = Shapes.empty();
         }
         return buffer[0];
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

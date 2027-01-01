@@ -51,7 +51,7 @@ public class ScannerScreen extends AbstractContainerScreen<ScannerMenu> {
     }
 
     @Override
-    protected void extractLabels(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    protected void extractLabels(GuiGraphicsExtractor graphics) {
         int aquaColor = 0xFF55FFFF;
         graphics.text(this.font, this.title, this.titleLabelX, this.titleLabelY, aquaColor, false);
         Component warnText = Component.literal("Destroys Cyberware").withStyle(ChatFormatting.RED);
@@ -64,7 +64,7 @@ public class ScannerScreen extends AbstractContainerScreen<ScannerMenu> {
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         int x = (this.width - this.imageWidth) / 2;
         int y = (this.height - this.imageHeight) / 2;
         graphics.blit(GuiPipeline.TEXTURED, TEXTURE, x, y, 0, 0, this.imageWidth, this.imageHeight, 256, 256);
@@ -81,6 +81,6 @@ public class ScannerScreen extends AbstractContainerScreen<ScannerMenu> {
         if (progressWidth > 0) {
             graphics.blit(GuiPipeline.TEXTURED, TEXTURE, barX, barY, 0, 175, progressWidth, 8, 256, 256);
         }
-        super.extractContents(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
     }
 }

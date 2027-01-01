@@ -7,6 +7,8 @@ import com.maxwell.cyber_ware_port.init.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.MenuProvider;
@@ -60,6 +62,12 @@ public class ComponentBoxBlockEntity extends BlockEntity implements MenuProvider
 
     public boolean hasCustomName() {
         return customName != null;
+    }
+
+    @Override
+    public void writeClientSideData(ServerPlayer player, AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+        buffer.writeBoolean(true);
+        buffer.writeBlockPos(this.worldPosition);
     }
 
     @Nullable

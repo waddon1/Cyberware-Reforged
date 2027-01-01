@@ -14,7 +14,6 @@ import net.minecraft.world.inventory.*;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
-import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import org.jetbrains.annotations.NotNull;
 
@@ -78,39 +77,28 @@ public class RobosurgeonMenu extends AbstractContainerMenu {
 
     @Override
     public void clicked(int slotId, int buttonNum, ContainerInput containerInput, Player player) {
-        if (slotId >= 0 && slotId < RobosurgeonBlockEntity.TOTAL_SLOTS
-                && (buttonNum == 0 || buttonNum == 1)) {
+        if (slotId >= 0 && slotId < RobosurgeonBlockEntity.TOTAL_SLOTS) {
             Slot slot = this.getSlot(slotId);
-            ItemStack existing = blockEntity.getItemHandler().getResource(slotId)
-                    .toStack(blockEntity.getItemHandler().getAmountAsInt(slotId));
+            ItemStack stackInSlot = slot.getItem();
+            boolean isGhost = stackInSlot.getOrDefault(CyberWare.GHOST_COMPONENT.get(), false);
             ItemStack carried = getCarried();
 
-            // The blue surgery slots are backed by a ResourceHandler. Write to
-            // that handler directly: StackCopySlot#set uses a client-side cache,
-            // which is not a reliable mutation boundary for this server-owned
-            // surgery inventory.
-            if (!carried.isEmpty()
-                    && (existing.isEmpty() || existing.getOrDefault(CyberWare.GHOST_COMPONENT.get(), false))) {
-                if (!slot.mayPlace(carried)) {
+            // ResourceHandlerSlot is a StackCopySlot. Mutate it through Slot#set
+            // so its cached stack and backing ResourceHandler stay in sync.
+            // Directly writing to the handler here can leave the cached ghost
+            // stack in the menu and cause it to be broadcast back to the client.
+            if (isGhost) {
+                slot.set(ItemStack.EMPTY);
+                slot.setChanged();
+                if (carried.isEmpty()) {
+                    this.blockEntity.setChanged();
                     return;
                 }
-
-                int amount = buttonNum == 1 ? 1 : Math.min(carried.getCount(), slot.getMaxStackSize(carried));
-                if (amount <= 0) return;
-
-                ItemStack placed = carried.copy();
-                placed.setCount(amount);
-                blockEntity.getItemHandler().set(slotId, ItemResource.of(placed), amount);
-
-                ItemStack remainder = carried.copy();
-                remainder.shrink(amount);
-                setCarried(remainder.isEmpty() ? ItemStack.EMPTY : remainder);
-                blockEntity.setChanged();
-                broadcastChanges();
-                return;
             }
         }
 
+        // Let vanilla perform the actual cursor-to-slot transfer after the
+        // placeholder has been removed through the StackCopySlot API.
         super.clicked(slotId, buttonNum, containerInput, player);
         if (slotId >= 0 && slotId < RobosurgeonBlockEntity.TOTAL_SLOTS) {
             this.blockEntity.setChanged();

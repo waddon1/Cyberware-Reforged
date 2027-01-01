@@ -257,11 +257,30 @@ public class RobosurgeonBlockEntity extends BlockEntity implements MenuProvider 
         return null;
     }
 
-    private LivingEntity findPatient(BlockPos chamberPos) {
+    private ServerPlayer findPatient(BlockPos chamberPos) {
         if (level == null) return null;
-        AABB box = new AABB(chamberPos).deflate(0.3, 0.1, 0.3).inflate(0, 0.9, 0);
-        List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, box);
-        return entities.isEmpty() ? null : entities.get(0);
+
+        // The chamber occupies the lower and upper block positions. Search that
+        // complete two-block volume rather than a narrow slice through its centre.
+        // Only players can undergo surgery; nearby mobs must not mask the patient.
+        AABB chamberVolume = new AABB(
+                chamberPos.getX() - 0.05,
+                chamberPos.getY(),
+                chamberPos.getZ() - 0.05,
+                chamberPos.getX() + 1.05,
+                chamberPos.getY() + 2.0,
+                chamberPos.getZ() + 1.05
+        );
+
+        return level.getEntitiesOfClass(ServerPlayer.class, chamberVolume).stream()
+                .filter(ServerPlayer::isAlive)
+                .min(java.util.Comparator.comparingDouble(player ->
+                        player.distanceToSqr(
+                                chamberPos.getX() + 0.5,
+                                chamberPos.getY() + 1.0,
+                                chamberPos.getZ() + 0.5
+                        )))
+                .orElse(null);
     }
 
     private void resetProgress() {

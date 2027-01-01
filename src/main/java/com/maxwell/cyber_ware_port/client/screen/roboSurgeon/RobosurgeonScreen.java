@@ -109,7 +109,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
         this.startTime = System.currentTimeMillis();
         this.addRenderableWidget(new AbstractWidget(this.leftPos + 158, this.topPos + 6, 12, 10, Component.empty()) {
             @Override
-            protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+            protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
                 int color = this.isHovered ? 0xFFFFFFFF : 0xFF00FFFF;
                 int x = this.getX();
                 int y = this.getY();
@@ -118,13 +118,13 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
                 graphics.fill(x, y + 7, x + 12, y + 8, color);
                 if (this.isHovered) {
                     graphics.setComponentTooltipForNextFrame(Minecraft.getInstance().font,
-                            List.of(Component.translatable("gui.cyber_ware_port.button.view_installed")), mouseX, mouseY);
+                            List.of(Component.translatable("gui.cyber_ware_port.button.view_installed")), graphics.mouseX(), graphics.mouseY());
                 }
             }
 
             @Override
             public void onClick(MouseButtonEvent event, boolean doubleClick) {
-                Minecraft.getInstance().setScreen(new InstalledCyberwareScreen(RobosurgeonScreen.this));
+                Minecraft.getInstance().gui.setScreen(new InstalledCyberwareScreen(RobosurgeonScreen.this));
             }
 
             @Override
@@ -134,7 +134,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         updateSlotPositions();
         long elapsed = System.currentTimeMillis() - startTime;
         if (elapsed < ANIMATION_DURATION && !isDraggingModel) {
@@ -145,11 +145,11 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
         this.skeletonPreview.xRot = 0.0F;
         this.internalPartsPreview.yRot = this.viewRotation;
         this.internalPartsPreview.xRot = 0.0F;
-        super.extractRenderState(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    private void drawCustomContent(GuiGraphicsExtractor graphics) {
         int guiX = this.leftPos, guiY = this.topPos;
         float spd = 0.1f;
         float targetScale = (selectedPart == BodyPart.NONE ? BASE_SCALE : selectedPart.zoomScale);
@@ -225,14 +225,13 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
             int iconY = guiY + 20;
             graphics.blit(GuiPipeline.TEXTURED, RISK_ICON, iconX, iconY, 0, 0, 16, 16, 16, 16, this.currentAlert.color() | 0xFF000000);
 
-            if (mouseX >= iconX && mouseX < iconX + 16 && mouseY >= iconY && mouseY < iconY + 16) {
-                graphics.setComponentTooltipForNextFrame(this.font, List.of(this.currentAlert.message()), mouseX, mouseY);
+            if (graphics.mouseX() >= iconX && graphics.mouseX() < iconX + 16 && graphics.mouseY() >= iconY && graphics.mouseY() < iconY + 16) {
+                graphics.setComponentTooltipForNextFrame(this.font, List.of(this.currentAlert.message()), graphics.mouseX(), graphics.mouseY());
             }
         }
 
-        drawMarkersAndAlerts(graphics, guiX, guiY, mouseX, mouseY);
-        drawMarkerSlotBackgrounds(graphics, mouseX, mouseY);
-        super.extractContents(graphics, mouseX, mouseY, a);
+        drawMarkersAndAlerts(graphics, guiX, guiY, graphics.mouseX(), graphics.mouseY());
+        drawMarkerSlotBackgrounds(graphics, graphics.mouseX(), graphics.mouseY());
     }
     private int calculateTotalEssenceCost() {
         int cost = 0;
@@ -253,7 +252,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     }
 
     @Override
-    protected void renderSlotContents(GuiGraphicsExtractor graphics, ItemStack itemStack, Slot slot, @Nullable String itemCount) {
+    private void renderSlotContents(GuiGraphicsExtractor graphics, ItemStack itemStack, Slot slot, @Nullable String itemCount) {
         boolean isBeingRemoved = !itemStack.isEmpty() && itemStack.getOrDefault(CyberWare.REMOVAL_COMPONENT.get(), false);
 
         int x = slot.x;
@@ -266,8 +265,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
             graphics.item(itemStack, x, y, seed);
         }
 
-        var font = IClientItemExtensions.of(itemStack).getFont(itemStack, IClientItemExtensions.FontContext.ITEM_COUNT);
-        graphics.itemDecorations(font != null ? font : this.font, itemStack, x, y, itemCount);
+        graphics.itemDecorations(this.font, itemStack, x, y, itemCount);
 
         if (isBeingRemoved) {
 

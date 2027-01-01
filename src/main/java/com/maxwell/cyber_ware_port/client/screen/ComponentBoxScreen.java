@@ -19,7 +19,7 @@ public class ComponentBoxScreen extends AbstractContainerScreen<ComponentBoxMenu
     }
 
     @Override
-    public void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         graphics.blit(
                 GuiPipeline.TEXTURED,
                 TEXTURE,
@@ -30,6 +30,6 @@ public class ComponentBoxScreen extends AbstractContainerScreen<ComponentBoxMenu
                 this.imageHeight,
                 256, 256
         );
-        super.extractContents(graphics, mouseX, mouseY, a);
+        super.extractRenderState(graphics);
     }
 }

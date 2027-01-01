@@ -37,9 +37,13 @@ public class RobosurgeonMenu extends AbstractContainerMenu {
                 @Override
                 public boolean mayPlace(@NotNull ItemStack stack) {
                     if (stack.isEmpty()) return true;
-                    if (!super.mayPlace(stack)) return false;
+                    boolean handlerAccepts = super.mayPlace(stack);
                     ICyberware myCw = CyberwareAPI.getCyberware(stack);
-                    if (myCw == null) return false;
+                    if (!handlerAccepts || myCw == null) {
+                        CyberWare.LOGGER.warn("[Robosurgeon debug] Reject slot={} item={} count={} handlerAccepts={} cyberware={}",
+                                this.getSlotIndex(), stack.getItem(), stack.getCount(), handlerAccepts, myCw != null);
+                        return false;
+                    }
                     for (int j = 0; j < RobosurgeonBlockEntity.TOTAL_SLOTS; j++) {
                         if (j == this.getSlotIndex()) continue;
                         ItemStack other = handler.getResource(j).toStack(handler.getAmountAsInt(j));
@@ -80,6 +84,9 @@ public class RobosurgeonMenu extends AbstractContainerMenu {
         if (slotId >= 0 && slotId < RobosurgeonBlockEntity.TOTAL_SLOTS) {
             Slot slot = this.getSlot(slotId);
             ItemStack stackInSlot = slot.getItem();
+            CyberWare.LOGGER.info("[Robosurgeon debug] Server clicked slot={} button={} cursor={}x{} existing={} ghost={}",
+                    slotId, buttonNum, getCarried().getItem(), getCarried().getCount(),
+                    stackInSlot.getItem(), stackInSlot.getOrDefault(CyberWare.GHOST_COMPONENT.get(), false));
             boolean isGhost = stackInSlot.getOrDefault(CyberWare.GHOST_COMPONENT.get(), false);
             ItemStack carried = getCarried();
 

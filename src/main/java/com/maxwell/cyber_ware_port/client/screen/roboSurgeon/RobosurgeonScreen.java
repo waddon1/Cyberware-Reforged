@@ -77,6 +77,11 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     private float currentOffsetX = 0f;
     private float currentOffsetY = 0f;
     private SurgeryAlert currentAlert = null;
+    private double debugMouseX;
+    private double debugMouseY;
+    private double debugClickX = Double.NaN;
+    private double debugClickY = Double.NaN;
+    private String debugInputState = "waiting";
 
     public RobosurgeonScreen(RobosurgeonMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, GUI_WIDTH, TOP_HEIGHT + 91);
@@ -235,6 +240,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
 
         drawMarkersAndAlerts(graphics, guiX, guiY, graphics.mouseX(), graphics.mouseY());
         drawMarkerSlotBackgrounds(graphics, graphics.mouseX(), graphics.mouseY());
+        drawSelectionDebug(graphics);
     }
     private int calculateTotalEssenceCost() {
         int cost = 0;
@@ -374,6 +380,11 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x();
         double my = event.y();
+        this.debugMouseX = mx;
+        this.debugMouseY = my;
+        this.debugClickX = mx;
+        this.debugClickY = my;
+        this.debugInputState = "mouseClicked button=" + event.button();
         if (mx >= this.leftPos + 158 && mx < this.leftPos + 158 + 12 &&
                 my >= this.topPos + 6 && my < this.topPos + 6 + 10) {
             if (super.mouseClicked(event, doubleClick)) return true;
@@ -451,6 +462,8 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
+        this.debugMouseX = event.x();
+        this.debugMouseY = event.y();
         if (event.button() == 0) {
             if (this.isDraggingModel) {
                 this.isDraggingModel = false;
@@ -458,7 +471,8 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
                 return true;
             } else if (this.potentialDrag) {
                 if (this.selectedPart == BodyPart.NONE) {
-                    handlePartSelection(this.dragStartX, this.dragStartY);
+                    boolean selected = handlePartSelection(this.dragStartX, this.dragStartY);
+                    this.debugInputState = "release selected=" + selected + " part=" + this.selectedPart;
                 } else {
                     this.selectedPart = BodyPart.NONE;
                     this.selectedMarker = null;
@@ -471,6 +485,31 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
             }
         }
         return super.mouseReleased(event);
+    }
+
+    private void drawSelectionDebug(GuiGraphicsExtractor graphics) {
+        float radRot = (float) Math.toRadians(this.viewRotation) + (float) Math.PI;
+        float sin = (float) Math.sin(radRot);
+        float cos = (float) Math.cos(radRot);
+        float scaleFactor = currentScale / 45f;
+        int baseX = getModelBaseX() + (int) currentOffsetX;
+        int baseY = getModelBaseY() + (int) currentOffsetY;
+        for (BodyPart part : BodyPart.values()) {
+            if (part == BodyPart.NONE) continue;
+            float rotatedX = (part.hitX * cos) - (part.hitZ * sin);
+            int hX = baseX + (int) (rotatedX * scaleFactor);
+            int hY = baseY + (int) (part.hitY * scaleFactor);
+            int halfW = (int) ((part.hitW / 2.0) * (currentScale / BASE_SCALE));
+            int halfH = (int) ((part.hitH / 2.0) * (currentScale / BASE_SCALE));
+            boolean hovered = this.debugMouseX >= hX - halfW && this.debugMouseX <= hX + halfW
+                    && this.debugMouseY >= hY - halfH && this.debugMouseY <= hY + halfH;
+            graphics.outline(hX - halfW, hY - halfH, Math.max(1, halfW * 2), Math.max(1, halfH * 2),
+                    hovered ? 0xFFFF00FF : 0xFFFF5555);
+        }
+        String info = "Robo debug: mouse=" + (int) this.debugMouseX + "," + (int) this.debugMouseY
+                + " local=" + (int) (this.debugMouseX - this.leftPos) + "," + (int) (this.debugMouseY - this.topPos)
+                + " part=" + this.selectedPart + " " + this.debugInputState;
+        graphics.text(this.font, Component.literal(info), this.leftPos + 2, this.topPos + 2, 0xFFFFFF00, true);
     }
 
     private boolean handlePartSelection(double mouseX, double mouseY) {

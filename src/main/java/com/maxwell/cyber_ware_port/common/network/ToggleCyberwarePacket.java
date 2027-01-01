@@ -35,9 +35,18 @@ public record ToggleCyberwarePacket(int slotId) implements CustomPacketPayload {
             if (ctx.player() instanceof ServerPlayer player) {
                 CyberwareUserData data = player.getData(CyberwareCapabilityProvider.CYBERWARE_DATA.get());
                 ItemStacksResourceHandler handler = data.getInstalledCyberware();
+                if (slotId < 0 || slotId >= handler.size()) {
+                    CyberWare.LOGGER.warn("[Cyberware toggle] Rejected invalid slot {} (slot count {}) for {}", slotId, handler.size(), player.getGameProfile().getName());
+                    return;
+                }
                 ItemStack stack = handler.getResource(slotId).toStack(handler.getAmountAsInt(slotId));
                 ICyberware cw = CyberwareAPI.getCyberware(stack);
-                if (!stack.isEmpty() && cw != null && cw.canToggle(stack)) {
+                if (stack.isEmpty() || cw == null || !cw.canToggle(stack)) {
+                    CyberWare.LOGGER.warn("[Cyberware toggle] Slot {} cannot toggle for {}: stack={}, cyberware={}, canToggle={}",
+                            slotId, player.getGameProfile().getName(), stack, cw, cw != null && cw.canToggle(stack));
+                    return;
+                }
+                boolean wasActive = cw.isActive(stack);
                     if (!cw.isActive(stack)) {
                         for (int i = 0; i < handler.size(); i++) {
                             if (i == slotId) continue;
@@ -52,11 +61,12 @@ public record ToggleCyberwarePacket(int slotId) implements CustomPacketPayload {
                             }
                         }
                     }
-                    cw.toggle(stack);
-                    handler.set(slotId, ItemResource.of(stack), stack.getCount());
-                    data.recalculateCapacity(player);
-                    data.syncToClient(player);
-                }
+                cw.toggle(stack);
+                handler.set(slotId, ItemResource.of(stack), stack.getCount());
+                data.recalculateCapacity(player);
+                data.syncToClient(player);
+                CyberWare.LOGGER.info("[Cyberware toggle] {} toggled slot {} ({}) from {} to {}",
+                        player.getGameProfile().getName(), slotId, stack.getHoverName().getString(), wasActive, cw.isActive(stack));
             }
         });
     }

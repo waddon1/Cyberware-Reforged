@@ -398,8 +398,18 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
                     return true;
                 }
             }
+
+            // Resolve body-part clicks on mouse-down. Relying on mouseReleased
+            // makes selection dependent on the container screen's release
+            // routing, which can be consumed by slots/widgets before it reaches
+            // this screen. A body hit takes priority over starting a drag.
             if (mx >= this.leftPos && mx < this.leftPos + GUI_WIDTH &&
                     my >= this.topPos && my < this.topPos + TOP_HEIGHT) {
+                if (handlePartSelection(mx, my)) {
+                    this.potentialDrag = false;
+                    this.isDraggingModel = false;
+                    return true;
+                }
                 this.potentialDrag = true;
                 this.dragStartX = mx;
                 this.rotationStart = this.viewRotation;
@@ -456,14 +466,13 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
                 this.potentialDrag = false;
                 return true;
             } else if (this.potentialDrag) {
-                if (this.selectedPart == BodyPart.NONE) {
-                    handlePartSelection(event.x(), event.y());
-                } else {
-                    this.selectedPart = BodyPart.NONE;
-                    this.selectedMarker = null;
-                    updateSlotPositions();
-                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 0.8F, 1.0F));
-                }
+                // A click on empty preview space clears the current selection.
+                // Actual body-part hits are handled immediately in mouseClicked.
+                this.selectedPart = BodyPart.NONE;
+                this.selectedMarker = null;
+                updateSlotPositions();
+                Minecraft.getInstance().getSoundManager().play(
+                        SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 0.8F, 1.0F));
                 this.potentialDrag = false;
                 return true;
             }

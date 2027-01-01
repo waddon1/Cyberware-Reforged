@@ -7,6 +7,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.util.Prediction;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -27,7 +28,7 @@ public class CorticalStackItem extends CyberwareItem {
                 CompoundTag tag = new CompoundTag();
                 tag.putInt("xp", totalXp);
                 capsule.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-                player.drop(capsule, true);
+                player.drop(capsule, true, Prediction.PREDICTED);
                 player.totalExperience = 0;
                 player.experienceLevel = 0;
                 player.experienceProgress = 0;

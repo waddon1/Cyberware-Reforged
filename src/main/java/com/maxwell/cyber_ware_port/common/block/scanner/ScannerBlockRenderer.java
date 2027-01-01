@@ -42,8 +42,8 @@ public class ScannerBlockRenderer implements BlockEntityRenderer<ScannerBlockEnt
     public void submit(ScannerRenderState state, PoseStack pPoseStack, SubmitNodeCollector collector, CameraRenderState cameraState) {
         pPoseStack.pushPose();
         pPoseStack.translate(0.5D, 1.5D, 0.5D);
-        pPoseStack.mulPose(Axis.XP.rotationDegrees(180.0F));
-        pPoseStack.mulPose(Axis.YP.rotationDegrees(state.facing.getOpposite().toYRot()));
+        pPoseStack.rotate(Axis.XP.rotationDegrees(180.0F));
+        pPoseStack.rotate(Axis.YP.rotationDegrees(state.facing.getOpposite().toYRot()));
         this.model.setupMovingParts(state.isWorking, state.animTime);
         collector.submitModelPart(
                 this.model.root(),

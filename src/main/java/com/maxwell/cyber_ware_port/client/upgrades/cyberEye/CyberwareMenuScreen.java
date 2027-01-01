@@ -13,7 +13,7 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -159,13 +159,13 @@ public class CyberwareMenuScreen extends Screen {
             for (float r = innerRadius; r < innerRadius + notchLength; r += 1.0f) {
                 int x = centerX + (int) (r * cos);
                 int y = centerY + (int) (r * sin);
-                g.fill(RenderPipelines.GUI, x, y, x + 1, y + 1, notchColor);
+                g.fill(GuiPipeline.DEFAULT, x, y, x + 1, y + 1, notchColor);
             }
 
             for (float r = outerRadius - notchLength; r < outerRadius; r += 1.0f) {
                 int x = centerX + (int) (r * cos);
                 int y = centerY + (int) (r * sin);
-                g.fill(RenderPipelines.GUI, x, y, x + 1, y + 1, notchColor);
+                g.fill(GuiPipeline.DEFAULT, x, y, x + 1, y + 1, notchColor);
             }
         }
     }
@@ -204,20 +204,20 @@ public class CyberwareMenuScreen extends Screen {
                 int leftX0 = centerX - xOutInt;
                 int leftX1 = centerX - xInInt;
                 if (leftX1 > leftX0) {
-                    g.fill(RenderPipelines.GUI, leftX0, drawY, leftX1, drawY + 1, color);
+                    g.fill(GuiPipeline.DEFAULT, leftX0, drawY, leftX1, drawY + 1, color);
                 }
 
                 int rightX0 = centerX + xInInt;
                 int rightX1 = centerX + xOutInt;
                 if (rightX1 > rightX0) {
-                    g.fill(RenderPipelines.GUI, rightX0, drawY, rightX1, drawY + 1, color);
+                    g.fill(GuiPipeline.DEFAULT, rightX0, drawY, rightX1, drawY + 1, color);
                 }
             } else {
 
                 int x0 = centerX - xOutInt;
                 int x1 = centerX + xOutInt;
                 if (x1 > x0) {
-                    g.fill(RenderPipelines.GUI, x0, drawY, x1, drawY + 1, color);
+                    g.fill(GuiPipeline.DEFAULT, x0, drawY, x1, drawY + 1, color);
                 }
             }
         }
@@ -232,7 +232,7 @@ public class CyberwareMenuScreen extends Screen {
             double angle = (i * 2 * Math.PI) / points;
             int x = centerX + (int) Math.round(radius * Math.cos(angle));
             int y = centerY + (int) Math.round(radius * Math.sin(angle));
-            g.fill(RenderPipelines.GUI, x, y, x + 1, y + 1, color);
+            g.fill(GuiPipeline.DEFAULT, x, y, x + 1, y + 1, color);
         }
     }
     private void renderRadialMenu(GuiGraphicsExtractor g, int centerX, int centerY, int mouseX, int mouseY) {
@@ -241,12 +241,12 @@ public class CyberwareMenuScreen extends Screen {
         drawRadialRing(g, centerX, centerY, INNER_RADIUS, OUTER_RADIUS, hudColor);
 
         int notchLen = 15;
-        g.fill(RenderPipelines.GUI, centerX - (int)OUTER_RADIUS, centerY, centerX - (int)OUTER_RADIUS + notchLen, centerY + 1, applyAlpha(hudColor, 0.35f));
-        g.fill(RenderPipelines.GUI, centerX + (int)OUTER_RADIUS - notchLen, centerY, centerX + (int)OUTER_RADIUS, centerY + 1, applyAlpha(hudColor, 0.35f));
-        g.fill(RenderPipelines.GUI, centerX, centerY - (int)OUTER_RADIUS, centerX + 1, centerY - (int)OUTER_RADIUS + notchLen, applyAlpha(hudColor, 0.35f));
-        g.fill(RenderPipelines.GUI, centerX, centerY + (int)OUTER_RADIUS - notchLen, centerX + 1, centerY + (int)OUTER_RADIUS, applyAlpha(hudColor, 0.35f));
+        g.fill(GuiPipeline.DEFAULT, centerX - (int)OUTER_RADIUS, centerY, centerX - (int)OUTER_RADIUS + notchLen, centerY + 1, applyAlpha(hudColor, 0.35f));
+        g.fill(GuiPipeline.DEFAULT, centerX + (int)OUTER_RADIUS - notchLen, centerY, centerX + (int)OUTER_RADIUS, centerY + 1, applyAlpha(hudColor, 0.35f));
+        g.fill(GuiPipeline.DEFAULT, centerX, centerY - (int)OUTER_RADIUS, centerX + 1, centerY - (int)OUTER_RADIUS + notchLen, applyAlpha(hudColor, 0.35f));
+        g.fill(GuiPipeline.DEFAULT, centerX, centerY + (int)OUTER_RADIUS - notchLen, centerX + 1, centerY + (int)OUTER_RADIUS, applyAlpha(hudColor, 0.35f));
 
-        g.fill(RenderPipelines.GUI, centerX - 1, centerY - 1, centerX + 2, centerY + 2, applyAlpha(hudColor, 0.5f));
+        g.fill(GuiPipeline.DEFAULT, centerX - 1, centerY - 1, centerX + 2, centerY + 2, applyAlpha(hudColor, 0.5f));
 
         if (parts.isEmpty()) return;
         double angleStep = 2 * Math.PI / parts.size();
@@ -282,7 +282,7 @@ public class CyberwareMenuScreen extends Screen {
     private void renderIconButton(GuiGraphicsExtractor g, Identifier texture, int x, int y, int mouseX, int mouseY, String tooltip) {
         float[] rgba = ClientCyberwareSettings.getColorFloats();
         int color = ARGB.color((int) (rgba[3] * 255), (int) (rgba[0] * 255), (int) (rgba[1] * 255), (int) (rgba[2] * 255));
-        g.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, 0, 0, BTN_SIZE, BTN_SIZE, BTN_SIZE, BTN_SIZE, color);
+        g.blit(GuiPipeline.TEXTURED, texture, x, y, 0, 0, BTN_SIZE, BTN_SIZE, BTN_SIZE, BTN_SIZE, color);
         if (mouseX >= x && mouseX <= x + BTN_SIZE && mouseY >= y && mouseY <= y + BTN_SIZE) {
             g.outline(x - 1, y - 1, BTN_SIZE + 2, BTN_SIZE + 2, 0xFFFFFFFF);
             if (!isColorSettingsOpen && !isHudMoveMode) {
@@ -332,7 +332,7 @@ public class CyberwareMenuScreen extends Screen {
 
             int batResetBtnX = hudX + (HUD_WIDTH - BTN_SIZE) / 2;
             int batResetBtnY = hudY + HUD_HEIGHT + 5;
-            g.blit(RenderPipelines.GUI_TEXTURED, HUD_RESET_ICON, batResetBtnX, batResetBtnY, 0, 0, BTN_SIZE, BTN_SIZE, BTN_SIZE, BTN_SIZE, color);
+            g.blit(GuiPipeline.TEXTURED, HUD_RESET_ICON, batResetBtnX, batResetBtnY, 0, 0, BTN_SIZE, BTN_SIZE, BTN_SIZE, BTN_SIZE, color);
             if (isInside(mouseX, mouseY, batResetBtnX, batResetBtnY, BTN_SIZE, BTN_SIZE)) {
                 g.outline(batResetBtnX - 1, batResetBtnY - 1, BTN_SIZE + 2, BTN_SIZE + 2, 0xFFFFFFFF);
                 g.setTooltipForNextFrame(Component.literal("Reset Battery HUD"), mouseX, mouseY);
@@ -346,7 +346,7 @@ public class CyberwareMenuScreen extends Screen {
 
             int barResetBtnX = barX + (BAR_WIDTH - BTN_SIZE) / 2;
             int barResetBtnY = barY + BAR_HEIGHT + 5;
-            g.blit(RenderPipelines.GUI_TEXTURED, HUD_RESET_ICON, barResetBtnX, barResetBtnY, 0, 0, BTN_SIZE, BTN_SIZE, BTN_SIZE, BTN_SIZE, color);
+            g.blit(GuiPipeline.TEXTURED, HUD_RESET_ICON, barResetBtnX, barResetBtnY, 0, 0, BTN_SIZE, BTN_SIZE, BTN_SIZE, BTN_SIZE, color);
             if (isInside(mouseX, mouseY, barResetBtnX, barResetBtnY, BTN_SIZE, BTN_SIZE)) {
                 g.outline(barResetBtnX - 1, barResetBtnY - 1, BTN_SIZE + 2, BTN_SIZE + 2, 0xFFFFFFFF);
                 g.setTooltipForNextFrame(Component.literal("Reset Status Bar"), mouseX, mouseY);
@@ -361,7 +361,7 @@ public class CyberwareMenuScreen extends Screen {
             boolean ltrSelected = ClientCyberwareSettings.slideDirection == 0;
             boolean rltSelected = ClientCyberwareSettings.slideDirection == 1;
 
-            g.fill(RenderPipelines.GUI, ltrBtnX, ltrBtnY, ltrBtnX + BTN_SIZE, ltrBtnY + BTN_SIZE, applyAlpha(0x40000000 | (hudColorInt & 0xFFFFFF), 1.0f));
+            g.fill(GuiPipeline.DEFAULT, ltrBtnX, ltrBtnY, ltrBtnX + BTN_SIZE, ltrBtnY + BTN_SIZE, applyAlpha(0x40000000 | (hudColorInt & 0xFFFFFF), 1.0f));
             g.outline(ltrBtnX, ltrBtnY, BTN_SIZE, BTN_SIZE, ltrSelected ? 0xFFFFFFFF : (0x60000000 | (hudColorInt & 0xFFFFFF)));
             g.text(this.font, "→", ltrBtnX + 4, ltrBtnY + 4, ltrSelected ? 0xFFFFFFFF : 0xFFAAAAAA, false);
             if (isInside(mouseX, mouseY, ltrBtnX, ltrBtnY, BTN_SIZE, BTN_SIZE)) {
@@ -369,7 +369,7 @@ public class CyberwareMenuScreen extends Screen {
                 g.setTooltipForNextFrame(Component.literal("Slide: Left to Right"), mouseX, mouseY);
             }
 
-            g.fill(RenderPipelines.GUI, rltBtnX, rltBtnY, rltBtnX + BTN_SIZE, rltBtnY + BTN_SIZE, applyAlpha(0x40000000 | (hudColorInt & 0xFFFFFF), 1.0f));
+            g.fill(GuiPipeline.DEFAULT, rltBtnX, rltBtnY, rltBtnX + BTN_SIZE, rltBtnY + BTN_SIZE, applyAlpha(0x40000000 | (hudColorInt & 0xFFFFFF), 1.0f));
             g.outline(rltBtnX, rltBtnY, BTN_SIZE, BTN_SIZE, rltSelected ? 0xFFFFFFFF : (0x60000000 | (hudColorInt & 0xFFFFFF)));
             g.text(this.font, "←", rltBtnX + 4, rltBtnY + 4, rltSelected ? 0xFFFFFFFF : 0xFFAAAAAA, false);
             if (isInside(mouseX, mouseY, rltBtnX, rltBtnY, BTN_SIZE, BTN_SIZE)) {

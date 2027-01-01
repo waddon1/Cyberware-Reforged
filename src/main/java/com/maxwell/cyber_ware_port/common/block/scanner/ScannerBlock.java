@@ -1,7 +1,6 @@
 package com.maxwell.cyber_ware_port.common.block.scanner;
 
 import com.maxwell.cyber_ware_port.init.ModBlockEntities;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -22,16 +21,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 public class ScannerBlock extends HorizontalDirectionalBlock implements EntityBlock {
-    public static final MapCodec<ScannerBlock> CODEC = simpleCodec(ScannerBlock::new);
 
     public ScannerBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

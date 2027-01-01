@@ -9,6 +9,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -67,9 +68,9 @@ public class ComponentBoxBlock extends HorizontalDirectionalBlock implements Ent
 
     @Override
     protected @NotNull InteractionResult useWithoutItem(@NotNull BlockState pState, Level pLevel, @NotNull BlockPos pPos, @NotNull Player pPlayer, @NotNull BlockHitResult pHit) {
-        if (!pLevel.isClientSide()) {
+        if (!pLevel.isClientSide() && pPlayer instanceof ServerPlayer serverPlayer) {
             if (pLevel.getBlockEntity(pPos) instanceof ComponentBoxBlockEntity boxEntity) {
-                pPlayer.openMenu(boxEntity, buffer -> {
+                serverPlayer.openMenu(boxEntity, buffer -> {
                     buffer.writeBoolean(true);
                     buffer.writeBlockPos(pPos);
                 });

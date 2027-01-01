@@ -10,7 +10,7 @@ public class CyberwareSideTabButton extends Button {
     }
 
     @Override
-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+    protected void extractContents(GuiGraphicsExtractor graphics) {
         if (this.isHovered()) {
             graphics.fill(
                     this.getX(),

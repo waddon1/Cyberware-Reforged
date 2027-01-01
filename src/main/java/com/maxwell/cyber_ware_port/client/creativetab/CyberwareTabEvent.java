@@ -63,8 +63,8 @@ public class CyberwareTabEvent {
         if (event.getScreen() instanceof CreativeModeInventoryScreen screen) {
             if (updateVisibility(screen)) {
                 var g = event.getGuiGraphics();
-                int guiLeft = screen.getGuiLeft();
-                int guiTop = screen.getGuiTop();
+                int guiLeft = screen.getLeftPos();
+                int guiTop = screen.getTopPos();
                 int panelX = guiLeft - 28;
                 g.pose().pushMatrix();
                 g.nextStratum();

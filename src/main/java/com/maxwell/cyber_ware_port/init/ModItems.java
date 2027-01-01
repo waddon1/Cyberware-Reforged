@@ -62,31 +62,31 @@ public class ModItems {
             (location) -> new SpawnEggItem(
                     new Item.Properties()
                             .setId(ResourceKey.create(Registries.ITEM, location))
-                            .spawnEgg(ModEntities.CYBER_ZOMBIE.get())
+                            .spawns(ModEntities.CYBER_ZOMBIE.get())
             ));
     public static final DeferredHolder<Item, Item> CYBER_SKELETON_SPAWN_EGG = ITEMS.register("cyber_skeleton_spawn_egg",
             (location) -> new SpawnEggItem(
                     new Item.Properties()
                             .setId(ResourceKey.create(Registries.ITEM, location))
-                            .spawnEgg(ModEntities.CYBER_SKELETON.get())
+                            .spawns(ModEntities.CYBER_SKELETON.get())
             ));
     public static final DeferredHolder<Item, Item> CYBER_WITHER_SKELETON_SPAWN_EGG = ITEMS.register("cyber_wither_skeleton_spawn_egg",
             (location) -> new SpawnEggItem(
                     new Item.Properties()
                             .setId(ResourceKey.create(Registries.ITEM, location))
-                            .spawnEgg(ModEntities.CYBER_WITHER_SKELETON.get())
+                            .spawns(ModEntities.CYBER_WITHER_SKELETON.get())
             ));
     public static final DeferredHolder<Item, Item> CYBER_CREEPER_SPAWN_EGG = ITEMS.register("cyber_creeper_spawn_egg",
             (location) -> new SpawnEggItem(
                     new Item.Properties()
                             .setId(ResourceKey.create(Registries.ITEM, location))
-                            .spawnEgg(ModEntities.CYBER_CREEPER.get())
+                            .spawns(ModEntities.CYBER_CREEPER.get())
             ));
     public static final DeferredHolder<Item, Item> CYBER_WITHER_SPAWN_EGG = ITEMS.register("cyber_wither_spawn_egg",
             (location) -> new SpawnEggItem(
                     new Item.Properties()
                             .setId(ResourceKey.create(Registries.ITEM, location))
-                            .spawnEgg(ModEntities.CYBER_WITHER.get())
+                            .spawns(ModEntities.CYBER_WITHER.get())
             ));
     public static final DeferredHolder<Item, ComponentBoxItem> COMPONENT_BOX = ITEMS.register("component_box",
             (location) -> new ComponentBoxItem(new Item.Properties()

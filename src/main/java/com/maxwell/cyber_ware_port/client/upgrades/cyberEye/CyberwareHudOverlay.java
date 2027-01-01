@@ -9,7 +9,7 @@ import com.maxwell.cyber_ware_port.common.item.base.ICyberware;
 import com.maxwell.cyber_ware_port.init.ModItems;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -246,14 +246,14 @@ public class CyberwareHudOverlay {
         int bLen = 5;
         int bThk = 1;
 
-        g.fill(RenderPipelines.GUI, startX, slotY, startX + bLen, slotY + bThk, outlineColor);
-        g.fill(RenderPipelines.GUI, startX, slotY, startX + bThk, slotY + bLen, outlineColor);
-        g.fill(RenderPipelines.GUI, startX + width - bLen, slotY, startX + width, slotY + bThk, outlineColor);
-        g.fill(RenderPipelines.GUI, startX + width - bThk, slotY, startX + width, slotY + bLen, outlineColor);
-        g.fill(RenderPipelines.GUI, startX, slotY + height - bThk, startX + bLen, slotY + height, outlineColor);
-        g.fill(RenderPipelines.GUI, startX, slotY + height - bLen, startX + bThk, slotY + height, outlineColor);
-        g.fill(RenderPipelines.GUI, startX + width - bLen, slotY + height - bThk, startX + width, slotY + height, outlineColor);
-        g.fill(RenderPipelines.GUI, startX + width - bThk, slotY + height - bLen, startX + width, slotY + height, outlineColor);
+        g.fill(GuiPipeline.DEFAULT, startX, slotY, startX + bLen, slotY + bThk, outlineColor);
+        g.fill(GuiPipeline.DEFAULT, startX, slotY, startX + bThk, slotY + bLen, outlineColor);
+        g.fill(GuiPipeline.DEFAULT, startX + width - bLen, slotY, startX + width, slotY + bThk, outlineColor);
+        g.fill(GuiPipeline.DEFAULT, startX + width - bThk, slotY, startX + width, slotY + bLen, outlineColor);
+        g.fill(GuiPipeline.DEFAULT, startX, slotY + height - bThk, startX + bLen, slotY + height, outlineColor);
+        g.fill(GuiPipeline.DEFAULT, startX, slotY + height - bLen, startX + bThk, slotY + height, outlineColor);
+        g.fill(GuiPipeline.DEFAULT, startX + width - bLen, slotY + height - bThk, startX + width, slotY + height, outlineColor);
+        g.fill(GuiPipeline.DEFAULT, startX + width - bThk, slotY + height - bLen, startX + width, slotY + height, outlineColor);
 
         if (isMoveMode) {
             ItemStack eyePlaceholder = new ItemStack(ModItems.CYBER_EYE.get());
@@ -271,7 +271,7 @@ public class CyberwareHudOverlay {
             int staticLineColor = ((int) (hudAlpha * 255) << 24) | 0xFF0000;
             for (int line = 0; line < 2; line++) {
                 int lineY = (slotY + 2) + rand.nextInt(16);
-                g.fill(RenderPipelines.GUI, startX + 5, lineY, startX + 21, lineY + 1, staticLineColor);
+                g.fill(GuiPipeline.DEFAULT, startX + 5, lineY, startX + 21, lineY + 1, staticLineColor);
             }
         } else if (isToggledOff) {
 
@@ -287,7 +287,7 @@ public class CyberwareHudOverlay {
                 int darkenAlpha = (int) (140 * hudAlpha); 
                 int darkenColor = (darkenAlpha << 24) | 0x202020; 
 
-                g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, startX + 5, slotY + 2, 16, 16, darkenColor);
+                g.blitSprite(GuiPipeline.TEXTURED, sprite, startX + 5, slotY + 2, 16, 16, darkenColor);
             }
         }
         if (isNoPower) {
@@ -339,7 +339,7 @@ public class CyberwareHudOverlay {
         int frameHeight = 25;
 
         g.blit(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 BATTERY_TEXTURE,
                 startX, startY,
                 0.0F, 0.0F,
@@ -358,7 +358,7 @@ public class CyberwareHudOverlay {
                 int screenY = startY + 2 + (barFullHeight - renderHeight);
                 float textureV = (float) barTextureV + (barFullHeight - renderHeight);
                 g.blit(
-                        RenderPipelines.GUI_TEXTURED,
+                        GuiPipeline.TEXTURED,
                         BATTERY_TEXTURE,
                         startX + 2, screenY,
                         (float) barTextureU, textureV,

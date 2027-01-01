@@ -12,8 +12,8 @@ import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 @EventBusSubscriber(modid = CyberWare.MODID, value = Dist.CLIENT)
 public class SurgeryOverlay {
     @SubscribeEvent
-    public static void onRenderLayer(RenderGuiLayerEvent.Post event) {
-        if (!VanillaGuiLayers.CAMERA_OVERLAYS.equals(event.getName())) return;
+    public static void onRenderLayer(RenderHudLayerEvent.Post event) {
+        if (!VanillaHudLayers.CAMERA_OVERLAYS.equals(event.getName())) return;
         int progress = ClientPacketHandler.currentProgress;
         int max = ClientPacketHandler.maxProgress;
         if (progress <= 0) return;

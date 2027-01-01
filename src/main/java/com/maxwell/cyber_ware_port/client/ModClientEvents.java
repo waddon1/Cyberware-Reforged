@@ -7,6 +7,11 @@ import com.maxwell.cyber_ware_port.client.screen.ComponentBoxScreen;
 import com.maxwell.cyber_ware_port.client.screen.CyberwareWorkbenchScreen;
 import com.maxwell.cyber_ware_port.client.screen.ScannerScreen;
 import com.maxwell.cyber_ware_port.client.screen.robosurgeon.RobosurgeonScreen;
+import com.maxwell.cyber_ware_port.common.container.RobosurgeonMenu;
+import com.maxwell.cyber_ware_port.common.container.CyberwareWorkbenchMenu;
+import com.maxwell.cyber_ware_port.common.container.ScannerMenu;
+import com.maxwell.cyber_ware_port.common.container.ComponentBoxMenu;
+import com.maxwell.cyber_ware_port.common.container.BlueprintChestMenu;
 import com.maxwell.cyber_ware_port.client.upgrades.CyberLimbModel;
 import com.maxwell.cyber_ware_port.client.upgrades.CyberwarePlayerLayer;
 import com.maxwell.cyber_ware_port.common.block.cwb.CyberWareWorkBenchModel;
@@ -70,11 +75,11 @@ public class ModClientEvents {
         registerEntityRenderer(ModEntities.CYBER_CREEPER.getId(), CyberCreeperRenderer::new);
         registerEntityRenderer(ModEntities.CYBER_WITHER.getId(), CyberWitherBossRenderer::new);
 
-        registerMenuScreen(ModMenuTypes.ROBO_SURGEON_MENU.getId(), RobosurgeonScreen::new);
-        registerMenuScreen(ModMenuTypes.CYBERWARE_WORKBENCH_MENU.getId(), CyberwareWorkbenchScreen::new);
-        registerMenuScreen(ModMenuTypes.SCANNER_MENU.getId(), ScannerScreen::new);
-        registerMenuScreen(ModMenuTypes.COMPONENT_BOX_MENU.getId(), ComponentBoxScreen::new);
-        registerMenuScreen(ModMenuTypes.BLUEPRINT_CHEST_MENU.getId(), BlueprintChestScreen::new);
+        ModClientEvents.<RobosurgeonMenu, RobosurgeonScreen>registerMenuScreen(ModMenuTypes.ROBO_SURGEON_MENU.getId(), RobosurgeonScreen::new);
+        ModClientEvents.<CyberwareWorkbenchMenu, CyberwareWorkbenchScreen>registerMenuScreen(ModMenuTypes.CYBERWARE_WORKBENCH_MENU.getId(), CyberwareWorkbenchScreen::new);
+        ModClientEvents.<ScannerMenu, ScannerScreen>registerMenuScreen(ModMenuTypes.SCANNER_MENU.getId(), ScannerScreen::new);
+        ModClientEvents.<ComponentBoxMenu, ComponentBoxScreen>registerMenuScreen(ModMenuTypes.COMPONENT_BOX_MENU.getId(), ComponentBoxScreen::new);
+        ModClientEvents.<BlueprintChestMenu, BlueprintChestScreen>registerMenuScreen(ModMenuTypes.BLUEPRINT_CHEST_MENU.getId(), BlueprintChestScreen::new);
 
         Registry.register(BuiltInClientRegistries.SPECIAL_MODEL_RENDERER_TYPE,
                 Identifier.fromNamespaceAndPath(CyberWare.MODID, "cyber_skull"),

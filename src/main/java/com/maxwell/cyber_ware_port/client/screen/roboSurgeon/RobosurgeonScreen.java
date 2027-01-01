@@ -465,23 +465,44 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     }
 
     private boolean handlePartSelection(double mouseX, double mouseY) {
+        // The internal-parts preview is rendered in its own panel to the left of
+        // the skeleton. Its selectable region must use that panel's GUI-space
+        // coordinates, not the skeleton's model-space hitbox.
+        int centerX = this.leftPos + 88;
+        int internalBoxX = centerX - 90 + 21;
+        int internalBoxY = this.topPos + 20 + 42;
+        int internalBoxWidth = 37;
+        int internalBoxHeight = 37;
+        if (mouseX >= internalBoxX && mouseX < internalBoxX + internalBoxWidth
+                && mouseY >= internalBoxY && mouseY < internalBoxY + internalBoxHeight) {
+            this.selectedPart = BodyPart.INTERNAL;
+            this.selectedMarker = null;
+            Minecraft.getInstance().getSoundManager().play(
+                    SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 1.0F));
+            updateSlotPositions();
+            return true;
+        }
+
         float radRot = (float) Math.toRadians(this.viewRotation) + (float) Math.PI;
         float sin = (float) Math.sin(radRot);
         float cos = (float) Math.cos(radRot);
-        float scaleFactor = currentScale / 45f;
-        int baseX = getModelBaseX() + (int) currentOffsetX;
-        int baseY = getModelBaseY() + (int) currentOffsetY;
+        float scaleFactor = currentScale / BASE_SCALE;
+        // getModelBaseX/Y already include the animated zoom offsets.
+        int baseX = getModelBaseX();
+        int baseY = getModelBaseY();
         for (BodyPart part : BodyPart.values()) {
-            if (part == BodyPart.NONE) continue;
+            if (part == BodyPart.NONE || part == BodyPart.INTERNAL) continue;
             float rotatedX = (part.hitX * cos) - (part.hitZ * sin);
-            int hX = baseX + (int) (rotatedX * scaleFactor);
-            int hY = baseY + (int) (part.hitY * scaleFactor);
-            int halfW = (int) ((part.hitW / 2.0) * (currentScale / BASE_SCALE));
-            int halfH = (int) ((part.hitH / 2.0) * (currentScale / BASE_SCALE));
-            if (mouseX >= (hX - halfW) && mouseX <= (hX + halfW) &&
-                    mouseY >= (hY - halfH) && mouseY <= (hY + halfH)) {
+            int hX = baseX + Math.round(rotatedX * scaleFactor);
+            int hY = baseY + Math.round(part.hitY * scaleFactor);
+            int halfW = Math.max(1, Math.round((part.hitW / 2.0F) * (currentScale / BASE_SCALE)));
+            int halfH = Math.max(1, Math.round((part.hitH / 2.0F) * (currentScale / BASE_SCALE)));
+            if (mouseX >= hX - halfW && mouseX < hX + halfW
+                    && mouseY >= hY - halfH && mouseY < hY + halfH) {
                 this.selectedPart = part;
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 1.0F));
+                this.selectedMarker = null;
+                Minecraft.getInstance().getSoundManager().play(
+                        SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 1.0F));
                 updateSlotPositions();
                 return true;
             }

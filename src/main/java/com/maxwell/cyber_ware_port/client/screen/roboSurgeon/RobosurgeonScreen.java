@@ -145,10 +145,10 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
         this.skeletonPreview.xRot = 0.0F;
         this.internalPartsPreview.yRot = this.viewRotation;
         this.internalPartsPreview.xRot = 0.0F;
+        drawCustomContent(graphics);
         super.extractRenderState(graphics);
     }
 
-    @Override
     private void drawCustomContent(GuiGraphicsExtractor graphics) {
         int guiX = this.leftPos, guiY = this.topPos;
         float spd = 0.1f;

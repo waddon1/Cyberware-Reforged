@@ -44,7 +44,7 @@ public class RadioTowerRenderer implements BlockEntityRenderer<RadioTowerCoreBlo
         }
         pPoseStack.pushPose();
         pPoseStack.translate(0.5D, -7.5D, 0.5D);
-        pPoseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+        pPoseStack.rotate(Axis.ZP.rotationDegrees(180.0F));
         pPoseStack.translate(0.0D, 1.0D, 0.0D);
         collector.submitModelPart(
                 this.model.root(),

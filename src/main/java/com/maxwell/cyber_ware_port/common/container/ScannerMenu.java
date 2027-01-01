@@ -25,9 +25,9 @@ public class ScannerMenu extends AbstractContainerMenu {
         this.blockEntity = (ScannerBlockEntity) entity;
         this.data = data;
         ItemStacksResourceHandler handler = this.blockEntity.getItemHandler();
-        this.addSlot(new ResourceHandlerSlot(handler, handler::set, ScannerBlockEntity.SLOT_INPUT, 35, 53));
-        this.addSlot(new ResourceHandlerSlot(handler, handler::set, ScannerBlockEntity.SLOT_PAPER, 15, 53));
-        this.addSlot(new ResourceHandlerSlot(handler, handler::set, ScannerBlockEntity.SLOT_OUTPUT, 137, 53));
+        this.addSlot(new ResourceHandlerSlot(handler, handler::set, ScannerBlockEntity.SLOT_INPUT, 35, 53, Slot.Section.CONTAINER));
+        this.addSlot(new ResourceHandlerSlot(handler, handler::set, ScannerBlockEntity.SLOT_PAPER, 15, 53, Slot.Section.CONTAINER));
+        this.addSlot(new ResourceHandlerSlot(handler, handler::set, ScannerBlockEntity.SLOT_OUTPUT, 137, 53, Slot.Section.RESULT));
         checkContainerDataCount(data, 2);
         addDataSlots(data);
         addPlayerInventory(inv);
@@ -82,14 +82,14 @@ public class ScannerMenu extends AbstractContainerMenu {
     private void addPlayerInventory(Inventory playerInventory) {
         for (int i = 0; i < 3; ++i) {
             for (int l = 0; l < 9; ++l) {
-                this.addSlot(new Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, 84 + i * 18));
+                this.addSlot(new Slot(playerInventory, l + i * 9 + 9, 8 + l * 18, 84 + i * 18), Slot.Section.INVENTORY));
             }
         }
     }
 
     private void addPlayerHotbar(Inventory playerInventory) {
         for (int i = 0; i < 9; ++i) {
-            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 142));
+            this.addSlot(new Slot(playerInventory, i, 8 + i * 18, 142), Slot.Section.HOTBAR));
         }
     }
 }

@@ -47,9 +47,12 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterConditionalItemModelPropertyEvent;
-import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.item.properties.conditional.ConditionalItemModelProperty;
+import net.minecraft.client.renderer.special.SpecialModelRenderer;
+import com.mojang.serialization.MapCodec;
 
 @EventBusSubscriber(modid = CyberWare.MODID, value = net.neoforged.api.distmarker.Dist.CLIENT)
 public class ModClientEvents {
@@ -59,6 +62,15 @@ public class ModClientEvents {
             DependentDeferredRegister.createEntityRenderers(CyberWare.MODID);
     private static final DependentDeferredRegister.MenuScreen MENU_SCREENS =
             DependentDeferredRegister.createMenuScreens(CyberWare.MODID);
+    private static final DeferredRegister<MapCodec<? extends SpecialModelRenderer.Unbaked<?>>> SPECIAL_MODEL_RENDERERS =
+            DeferredRegister.create(ClientRegistries.SPECIAL_MODEL_RENDERER_TYPE, CyberWare.MODID);
+    private static final DeferredRegister<MapCodec<? extends ConditionalItemModelProperty>> CONDITIONAL_ITEM_PROPERTIES =
+            DeferredRegister.create(ClientRegistries.CONDITIONAL_ITEM_MODEL_PROPERTY_TYPE, CyberWare.MODID);
+
+    static {
+        SPECIAL_MODEL_RENDERERS.register("cyber_skull", () -> CyberSkullItemRenderer.Unbaked.MAP_CODEC);
+        CONDITIONAL_ITEM_PROPERTIES.register("is_scavenged", () -> IsScavengedProperty.CODEC);
+    }
 
     public static void register(IEventBus modEventBus) {
         BLOCK_ENTITY_RENDERERS.registerRenderer(ModBlockEntities.SURGERY_CHAMBER, SurgeryChamberRenderer::new);
@@ -82,6 +94,8 @@ public class ModClientEvents {
         MENU_SCREENS.registerScreen(ModMenuTypes.COMPONENT_BOX_MENU, ComponentBoxScreen::new);
         MENU_SCREENS.registerScreen(ModMenuTypes.BLUEPRINT_CHEST_MENU, BlueprintChestScreen::new);
         MENU_SCREENS.register(modEventBus);
+        SPECIAL_MODEL_RENDERERS.register(modEventBus);
+        CONDITIONAL_ITEM_PROPERTIES.register(modEventBus);
     }
 
     public static final ModelLayerLocation CYBER_SKULL_LAYER = new ModelLayerLocation(
@@ -114,22 +128,6 @@ public class ModClientEvents {
                 CYBER_SKULL_LAYER,
                 SkullModel::new,
                 CYBER_WITHER_SKELETON_TEXTURE
-        );
-    }
-
-    @SubscribeEvent
-    public static void onRegisterSpecialModelRenderers(RegisterSpecialModelRendererEvent event) {
-        event.register(
-                Identifier.fromNamespaceAndPath(CyberWare.MODID, "cyber_skull"),
-                CyberSkullItemRenderer.Unbaked.MAP_CODEC
-        );
-    }
-
-    @SubscribeEvent
-    public static void onRegisterConditionalItemModelProperties(RegisterConditionalItemModelPropertyEvent event) {
-        event.register(
-                Identifier.fromNamespaceAndPath(CyberWare.MODID, "is_scavenged"),
-                IsScavengedProperty.CODEC
         );
     }
 

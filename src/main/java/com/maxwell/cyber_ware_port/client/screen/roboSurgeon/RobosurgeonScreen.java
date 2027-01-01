@@ -464,6 +464,8 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     public boolean mouseReleased(MouseButtonEvent event) {
         this.debugMouseX = event.x();
         this.debugMouseY = event.y();
+        this.debugInputState = "mouseReleased button=" + event.button()
+                + " potentialDrag=" + this.potentialDrag + " dragging=" + this.isDraggingModel;
         if (event.button() == 0) {
             if (this.isDraggingModel) {
                 this.isDraggingModel = false;
@@ -494,6 +496,9 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
         float scaleFactor = currentScale / 45f;
         int baseX = getModelBaseX() + (int) currentOffsetX;
         int baseY = getModelBaseY() + (int) currentOffsetY;
+        double hoverX = graphics.mouseX();
+        double hoverY = graphics.mouseY();
+        BodyPart hoveredPart = BodyPart.NONE;
         for (BodyPart part : BodyPart.values()) {
             if (part == BodyPart.NONE) continue;
             float rotatedX = (part.hitX * cos) - (part.hitZ * sin);
@@ -501,15 +506,25 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
             int hY = baseY + (int) (part.hitY * scaleFactor);
             int halfW = (int) ((part.hitW / 2.0) * (currentScale / BASE_SCALE));
             int halfH = (int) ((part.hitH / 2.0) * (currentScale / BASE_SCALE));
-            boolean hovered = this.debugMouseX >= hX - halfW && this.debugMouseX <= hX + halfW
-                    && this.debugMouseY >= hY - halfH && this.debugMouseY <= hY + halfH;
+            boolean hovered = hoverX >= hX - halfW && hoverX <= hX + halfW
+                    && hoverY >= hY - halfH && hoverY <= hY + halfH;
+            if (hovered) hoveredPart = part;
             graphics.outline(hX - halfW, hY - halfH, Math.max(1, halfW * 2), Math.max(1, halfH * 2),
                     hovered ? 0xFFFF00FF : 0xFFFF5555);
         }
-        String info = "Robo debug: mouse=" + (int) this.debugMouseX + "," + (int) this.debugMouseY
-                + " local=" + (int) (this.debugMouseX - this.leftPos) + "," + (int) (this.debugMouseY - this.topPos)
-                + " part=" + this.selectedPart + " " + this.debugInputState;
-        graphics.text(this.font, Component.literal(info), this.leftPos + 2, this.topPos + 2, 0xFFFFFF00, true);
+        int panelX = this.leftPos + 2;
+        int panelY = this.topPos + 2;
+        graphics.fill(panelX, panelY, panelX + GUI_WIDTH - 4, panelY + 39, 0xCC000000);
+        graphics.text(this.font, Component.literal("Robo input: " + this.debugInputState),
+                panelX + 2, panelY + 1, 0xFFFFFF00, true);
+        graphics.text(this.font, Component.literal("mouse=" + (int) hoverX + "," + (int) hoverY
+                        + " local=" + (int) (hoverX - this.leftPos) + "," + (int) (hoverY - this.topPos)),
+                panelX + 2, panelY + 11, 0xFFFFFF00, true);
+        graphics.text(this.font, Component.literal("hover=" + hoveredPart + " selected=" + this.selectedPart),
+                panelX + 2, panelY + 21, 0xFFFFFF00, true);
+        graphics.text(this.font, Component.literal("click=" + (int) this.debugClickX + "," + (int) this.debugClickY
+                        + " drag=" + this.potentialDrag + "/" + this.isDraggingModel),
+                panelX + 2, panelY + 31, 0xFFFFFF00, true);
     }
 
     private boolean handlePartSelection(double mouseX, double mouseY) {

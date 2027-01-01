@@ -1,7 +1,6 @@
 package com.maxwell.cyber_ware_port.common.block.cwb;
 
 import com.maxwell.cyber_ware_port.init.ModBlockEntities;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionResult;
@@ -26,7 +25,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class CyberwareWorkbenchBlock extends HorizontalDirectionalBlock implements EntityBlock {
-    public static final MapCodec<CyberwareWorkbenchBlock> CODEC = simpleCodec(CyberwareWorkbenchBlock::new);
     private static final VoxelShape BASE = Block.box(0, 0, 0, 16, 16, 16);
     private static final VoxelShape SHAPE_NORTH = Shapes.or(
             BASE,
@@ -52,11 +50,6 @@ public class CyberwareWorkbenchBlock extends HorizontalDirectionalBlock implemen
     public CyberwareWorkbenchBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.SOUTH));
-    }
-
-    @Override
-    protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
-        return CODEC;
     }
 
     @Override

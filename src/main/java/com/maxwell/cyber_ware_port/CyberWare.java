@@ -6,8 +6,10 @@ import com.maxwell.cyber_ware_port.config.CyberwareConfig;
 import com.maxwell.cyber_ware_port.init.*;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.component.DataComponentType;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.DistExecutor;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -21,6 +23,7 @@ public class CyberWare {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public CyberWare(IEventBus modEventBus, ModContainer modContainer) {
+        DistExecutor.safeRunWhenOn(Dist.CLIENT, () -> () -> ModClientEvents.register(modEventBus));
         registerStep("recipe registration", () -> ModRecipes.register(modEventBus));
         registerStep("data component registration", () -> ModDataComponents.register(modEventBus));
         registerStep("block registration", () -> ModBlocks.register(modEventBus));

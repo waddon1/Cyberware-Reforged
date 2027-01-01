@@ -147,7 +147,7 @@ public class ForgeClientEvents {
         if (KeyInit.MENU_KEY.consumeClick()) {
             CyberwareUserData data = player.getData(CyberwareCapabilityProvider.CYBERWARE_DATA.get());
             if (data.isCyberwareInstalled(ModItems.CYBER_EYE.get())) {
-                if (mc.screen == null) mc.setScreen(new CyberwareMenuScreen());
+                if (mc.gui.screen() == null) mc.gui.setScreen(new CyberwareMenuScreen());
             } else {
                 player.sendOverlayMessage(Component.translatable("message.cyber_ware_port.no_hud_installed"));
             }

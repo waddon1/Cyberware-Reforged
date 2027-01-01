@@ -51,8 +51,7 @@ public class CyberwarePlayerLayer extends RenderLayer<AvatarRenderState, PlayerM
                 cyberRenderType,
                 packedLight,
                 OverlayTexture.NO_OVERLAY,
-                0,
-                null
+                0
         );
     }
 }

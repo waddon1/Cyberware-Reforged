@@ -41,8 +41,8 @@ public class CrafterOpenEvent {
     public static void onScreenRenderPre(ScreenEvent.Render.Pre event) {
         if (event.getScreen() instanceof InventoryScreen screen) {
             if (craftingBtn != null) {
-                int guiLeft = screen.getGuiLeft();
-                int guiTop = screen.getGuiTop();
+                int guiLeft = screen.getLeftPos();
+                int guiTop = screen.getTopPos();
                 craftingBtn.setX(guiLeft + 130);
                 craftingBtn.setY(guiTop + 60);
             }

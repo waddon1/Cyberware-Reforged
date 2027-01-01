@@ -110,7 +110,6 @@ public class LinearActuatorsItem extends CyberwareItem {
                 double forwardSpeed = 1.5;
                 double upSpeed = 1.25;
                 wearer.setDeltaMovement(look.x * forwardSpeed, upSpeed, look.z * forwardSpeed);
-                player.hurtMarked = true;
                 tag.putInt(NBT_CROUCH_TIME, 0);
                 tag.putBoolean(NBT_JUMP_READY, false);
             }

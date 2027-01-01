@@ -21,9 +21,9 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
+import net.neoforged.neoforge.client.event.RenderHudLayerEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.client.model.standalone.StandaloneModelLoader;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 
@@ -208,7 +208,7 @@ public class CyberwareHudOverlay {
         if (hasActiveAnim || isMoveMode) {
             int barX = ClientCyberwareSettings.barX;
             int barY = ClientCyberwareSettings.barY;
-            float partialTick = event.getPartialTick().getGameTimeDeltaTicks();
+            float partialTick = event.getGuiGraphics().partialTicks();
 
             for (Map.Entry<Integer, Float> entry : itemProgress.entrySet()) {
                 int slotId = entry.getKey();

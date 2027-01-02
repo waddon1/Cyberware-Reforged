@@ -106,8 +106,15 @@ public class RobosurgeonBlockEntity extends BlockEntity implements MenuProvider 
         if (debugTick) CyberWare.LOGGER.info("[Surgery debug] Chamber={} open=false patient={} needsSurgery={} requirementsMet={} progress={}/{}", chamberPos, serverPlayer.getName().getString(), needsSurgery, requirementsMet, entity.progress, entity.maxProgress);
         if (needsSurgery && requirementsMet) {
             entity.progress++;
-            setChanged(level, pos, state);
-            syncProgress(entity, serverPlayer);
+            // Persist progress less frequently; the block entity is still saved
+            // regularly during a procedure without dirtying the chunk every tick.
+            if (entity.progress % 20 == 0) {
+                setChanged(level, pos, state);
+            }
+            // The client only needs occasional progress updates for a smooth bar.
+            if (entity.progress % 5 == 0) {
+                syncProgress(entity, serverPlayer);
+            }
             if (entity.progress % 20 == 0) {
                 serverPlayer.hurt(level.damageSources().magic(), 1.0f);
                 level.playSound(null, chamberPos, SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 0.5f, 1.0f);

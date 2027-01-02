@@ -81,12 +81,23 @@ public class RobosurgeonBlockEntity extends BlockEntity implements MenuProvider 
         if (level.isClientSide()) return;
         BlockPos chamberPos = entity.findChamberPos();
         if (chamberPos == null) {
-            entity.resetProgress();
+            // The chamber may have been removed while surgery was running.
+            // Locate the patient at the expected chamber position so their HUD
+            // receives the reset instead of retaining a stale progress overlay.
+            ServerPlayer patient = entity.findPatient(pos.below());
+            if (entity.progress > 0) {
+                entity.resetProgress();
+                syncProgress(entity, patient);
+            }
             return;
         }
         BlockEntity be = level.getBlockEntity(chamberPos);
         if (!(be instanceof SurgeryChamberBlockEntity chamber)) {
-            entity.resetProgress();
+            ServerPlayer patient = entity.findPatient(chamberPos);
+            if (entity.progress > 0) {
+                entity.resetProgress();
+                syncProgress(entity, patient);
+            }
             return;
         }
         ServerPlayer serverPlayer = entity.findPatient(chamberPos);

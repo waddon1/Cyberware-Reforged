@@ -102,6 +102,13 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     protected void containerTick() {
         super.containerTick();
         updateSlotPositions();
+        if (this.minecraft.player != null) {
+            var data = this.minecraft.player.getData(CyberwareCapabilityProvider.CYBERWARE_DATA.get());
+            int maxTolerance = data.getMaxTolerance(this.minecraft.player);
+            this.currentAlert = SurgeryAnalyzer.check(this.menu.slots, maxTolerance);
+        } else {
+            this.currentAlert = null;
+        }
     }
 
     @Override
@@ -161,18 +168,10 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
         currentScale += (targetScale - currentScale) * spd;
         currentOffsetX += (targetOffsetX - currentOffsetX) * spd;
         currentOffsetY += (targetOffsetY - currentOffsetY) * spd;
-        int maxTolerance = 0;
-        if (this.minecraft.player != null) {
-            var data = this.minecraft.player.getData(CyberwareCapabilityProvider.CYBERWARE_DATA.get());
-            maxTolerance = data.getMaxTolerance(this.minecraft.player);
-            this.currentAlert = SurgeryAnalyzer.check(this.menu.slots, maxTolerance);
-        } else {
-            this.currentAlert = null;
-        }
         graphics.blit(GuiPipeline.TEXTURED, TEXTURE, guiX, guiY, 0, 0, GUI_WIDTH, TOP_HEIGHT, 256, 256);
         graphics.blit(GuiPipeline.TEXTURED, TEXTURE, guiX, guiY + TOP_HEIGHT, 0, 131, GUI_WIDTH, 91, 256, 256);
         graphics.nextStratum();
-        drawEssenceLogic(graphics, guiX, guiY, maxTolerance);
+        drawEssenceLogic(graphics, guiX, guiY);
         int centerX = guiX + 88;
         int y0 = guiY + 5;
         int y1 = guiY + TOP_HEIGHT - 10;
@@ -279,9 +278,10 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     }
 
 
-    private void drawEssenceLogic(GuiGraphicsExtractor graphics, int guiX, int guiY, int maxTolerance) {
+    private void drawEssenceLogic(GuiGraphicsExtractor graphics, int guiX, int guiY) {
         if (this.minecraft.player == null) return;
         var data = this.minecraft.player.getData(CyberwareCapabilityProvider.CYBERWARE_DATA.get());
+        int maxTolerance = data.getMaxTolerance(this.minecraft.player);
         int currentTolerance = data.getTolerance(this.minecraft.player);
         int projectedCost = calculateTotalEssenceCost();
         int projectedEssence = maxTolerance - projectedCost;

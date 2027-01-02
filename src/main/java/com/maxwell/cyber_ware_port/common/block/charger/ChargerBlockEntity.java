@@ -35,13 +35,22 @@ public class ChargerBlockEntity extends BlockEntity {
                 if (playerEnergy != null) {
                     int maxTransfer = 10000;
                     if (isDrainMode) {
-                        int extracted = playerEnergy.extract(maxTransfer, tx);
-                        this.energyStorage.insert(extracted, tx);
+                        // Bound extraction by the charger's remaining capacity so no
+                        // energy is removed from the player unless it can be stored.
+                        long room = energyStorage.getCapacityAsLong() - energyStorage.getAmountAsLong();
+                        int toDrain = (int) Math.min(maxTransfer, Math.max(0L, room));
+                        if (toDrain > 0) {
+                            int extracted = playerEnergy.extract(toDrain, tx);
+                            energyStorage.insertInternally(extracted, tx);
+                        }
                     } else {
-                        int available = (int) this.energyStorage.getAmountAsLong();
+                        int available = (int) energyStorage.getAmountAsLong();
                         int toSend = Math.min(available, maxTransfer);
-                        int accepted = playerEnergy.insert(toSend, tx);
-                        this.energyStorage.extract(accepted, tx);
+                        if (toSend > 0) {
+                            int accepted = playerEnergy.insert(toSend, tx);
+                            // Only remove the amount the player's handler accepted.
+                            energyStorage.extractInternally(accepted, tx);
+                        }
                     }
                 }
                 tx.commit();
@@ -90,7 +99,7 @@ public class ChargerBlockEntity extends BlockEntity {
         }
 
         public void setEnergyDirectly(long val) {
-            this.energy = val;
+            this.energy = Math.max(0L, Math.min(capacity, val));
         }
 
         @Override
@@ -103,9 +112,8 @@ public class ChargerBlockEntity extends BlockEntity {
             return capacity;
         }
 
-        @Override
-        public int insert(int amount, TransactionContext tx) {
-            if (isDrainMode || amount <= 0) return 0;
+        private int insertInternally(int amount, TransactionContext tx) {
+            if (amount <= 0) return 0;
             int inserted = (int) Math.min(amount, capacity - energy);
             if (inserted > 0) {
                 this.updateSnapshots(tx);
@@ -115,9 +123,8 @@ public class ChargerBlockEntity extends BlockEntity {
             return inserted;
         }
 
-        @Override
-        public int extract(int amount, TransactionContext tx) {
-            if (!isDrainMode || amount <= 0) return 0;
+        private int extractInternally(int amount, TransactionContext tx) {
+            if (amount <= 0) return 0;
             int extracted = (int) Math.min(amount, energy);
             if (extracted > 0) {
                 this.updateSnapshots(tx);
@@ -125,6 +132,18 @@ public class ChargerBlockEntity extends BlockEntity {
                 ChargerBlockEntity.this.setChanged();
             }
             return extracted;
+        }
+
+        @Override
+        public int insert(int amount, TransactionContext tx) {
+            if (isDrainMode) return 0;
+            return insertInternally(amount, tx);
+        }
+
+        @Override
+        public int extract(int amount, TransactionContext tx) {
+            if (!isDrainMode) return 0;
+            return extractInternally(amount, tx);
         }
 
         @Override

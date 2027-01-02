@@ -297,6 +297,9 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     }
 
     private void drawEssenceBar(GuiGraphicsExtractor graphics, int essence, int maxEssence, int x, int y, int w, int h) {
+        if (maxEssence <= 0) {
+            return;
+        }
         int val = Math.max(0, essence);
         int danger = (int) (maxEssence * 0.25f);
         int rH = (int) (h * ((float) Math.min(val, danger) / maxEssence));

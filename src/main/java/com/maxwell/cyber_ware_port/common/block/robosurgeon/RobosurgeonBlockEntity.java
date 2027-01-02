@@ -79,22 +79,18 @@ public class RobosurgeonBlockEntity extends BlockEntity implements MenuProvider 
 
     public static void tick(Level level, BlockPos pos, BlockState state, RobosurgeonBlockEntity entity) {
         if (level.isClientSide()) return;
-        boolean debugTick = level.getGameTime() % 40L == 0L;
         BlockPos chamberPos = entity.findChamberPos();
         if (chamberPos == null) {
-            if (debugTick) CyberWare.LOGGER.warn("[Surgery debug] Robosurgeon at {} cannot find a surgery chamber directly below it; block below is {}", pos, level.getBlockState(pos.below()));
             entity.resetProgress();
             return;
         }
         BlockEntity be = level.getBlockEntity(chamberPos);
         if (!(be instanceof SurgeryChamberBlockEntity chamber)) {
-            if (debugTick) CyberWare.LOGGER.warn("[Surgery debug] Chamber position {} has unexpected block entity: {}", chamberPos, be == null ? "null" : be.getClass().getName());
             entity.resetProgress();
             return;
         }
         ServerPlayer serverPlayer = entity.findPatient(chamberPos);
         if (chamber.isOpen() || serverPlayer == null) {
-            if (debugTick) CyberWare.LOGGER.info("[Surgery debug] Chamber={} open={} patient={} progress={}", chamberPos, chamber.isOpen(), serverPlayer == null ? "none" : serverPlayer.getName().getString(), entity.progress);
             if (entity.progress > 0) {
                 entity.resetProgress();
                 syncProgress(entity, serverPlayer);
@@ -103,7 +99,6 @@ public class RobosurgeonBlockEntity extends BlockEntity implements MenuProvider 
         }
         boolean needsSurgery = entity.needsSurgery(serverPlayer);
         boolean requirementsMet = needsSurgery && entity.checkRequirements(serverPlayer);
-        if (debugTick) CyberWare.LOGGER.info("[Surgery debug] Chamber={} open=false patient={} needsSurgery={} requirementsMet={} progress={}/{}", chamberPos, serverPlayer.getName().getString(), needsSurgery, requirementsMet, entity.progress, entity.maxProgress);
         if (needsSurgery && requirementsMet) {
             entity.progress++;
             // Persist progress less frequently; the block entity is still saved

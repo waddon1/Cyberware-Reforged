@@ -1,7 +1,17 @@
-# Cyberware-1.20.1-Port
+# Cyberware Reforged Rebuilt
 
-[Cyberware](https://www.curseforge.com/minecraft/mc-mods/cyberware) is a Minecraft mod for versions 1.9.4 through 1.10.2 that allows for augmentation of the human body.
+A community-maintained continuation of the original Cyberware mod for modern Minecraft.
 
-For a 1.12 port, see https://www.curseforge.com/minecraft/mc-mods/roboticparts
+Cyberware adds modular body augmentation, cybernetic implants, surgery, and supporting technology. This project is a modern NeoForge port and ongoing rebuild, with the aim of keeping the original mod playable on current Minecraft versions.
 
-For more information and downloads, see the [CurseForge](https://www.curseforge.com/minecraft/mc-mods/cyberware-reforged) page.
+## Current target
+
+- Minecraft 26.4.1
+- NeoForge 26.4.1.13-beta
+- Java 25
+
+## Credits
+
+Cyberware Reforged Rebuilt is based on the original [Cyberware](https://www.curseforge.com/minecraft/mc-mods/cyberware) concept and the community port lineage. Credit remains with the original creators and prior contributors.
+
+For downloads and release information, see the project's [CurseForge page](https://www.curseforge.com/minecraft/mc-mods/cyberware-reforged).

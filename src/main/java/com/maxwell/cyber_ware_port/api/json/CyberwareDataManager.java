@@ -101,7 +101,7 @@ public class CyberwareDataManager extends SimpleJsonResourceReloadListener {
                     DYNAMIC_CYBERWARE.put(item, new DynamicCyberwareWrapper(data));
                 }
             } catch (Exception e) {
-                e.printStackTrace();
+                CyberWare.LOGGER.error("Failed to load cyberware data resource {}", location, e);
             }
         });
     }

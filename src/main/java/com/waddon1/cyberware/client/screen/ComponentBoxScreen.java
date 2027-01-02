@@ -1,0 +1,35 @@
+package com.waddon1.cyberware.client.screen;
+
+import com.waddon1.cyberware.CyberWare;
+import com.waddon1.cyberware.common.container.ComponentBoxMenu;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.GuiPipeline;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Inventory;
+
+public class ComponentBoxScreen extends AbstractContainerScreen<ComponentBoxMenu> {
+    private static final Identifier TEXTURE =
+            Identifier.fromNamespaceAndPath(CyberWare.MODID, "textures/gui/component_box_normal.png");
+
+    public ComponentBoxScreen(ComponentBoxMenu menu, Inventory inventory, Component title) {
+        super(menu, inventory, title, 176, 150);
+        this.inventoryLabelY = this.imageHeight - 94;
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        graphics.blit(
+                GuiPipeline.TEXTURED,
+                TEXTURE,
+                this.leftPos,
+                this.topPos,
+                0.0F, 0.0F,
+                this.imageWidth,
+                this.imageHeight,
+                256, 256
+        );
+        super.extractRenderState(graphics);
+    }
+}

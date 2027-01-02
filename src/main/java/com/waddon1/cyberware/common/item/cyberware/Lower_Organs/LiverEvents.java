@@ -1,0 +1,29 @@
+package com.waddon1.cyberware.common.item.cyberware.lower_organs;
+
+import com.waddon1.cyberware.CyberWare;
+import com.waddon1.cyberware.common.capability.CyberwareCapabilityProvider;
+import com.waddon1.cyberware.common.capability.CyberwareUserData;
+import com.waddon1.cyberware.init.ModItems;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.entity.player.Player;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+
+@EventBusSubscriber(modid = CyberWare.MODID)
+public class LiverEvents {
+    @SubscribeEvent
+    public static void onPotionAdded(MobEffectEvent.Applicable event) {
+        if (event.getEntity() instanceof Player player) {
+            if (event.getEffectInstance().getEffect().value().getCategory() == MobEffectCategory.HARMFUL) {
+                CyberwareUserData data = player.getData(CyberwareCapabilityProvider.CYBERWARE_DATA.get());
+                if (data.isCyberwareInstalled(ModItems.LIVER_FILTER.get())) {
+                    int cost = 50;
+                    if (data.consumeEnergy(cost)) {
+                        event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+                    }
+                }
+            }
+        }
+    }
+}

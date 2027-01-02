@@ -1,6 +1,6 @@
 {
   "required": true,
-  "package": "com.maxwell.cyber_ware_port.mixin",
+  "package": "com.waddon1.cyberware.mixin",
   "compatibilityLevel": "JAVA_25",
   "minVersion": "0.8",
   "injectors": {

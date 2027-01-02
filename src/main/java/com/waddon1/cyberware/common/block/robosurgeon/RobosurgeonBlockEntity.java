@@ -1,0 +1,378 @@
+package com.waddon1.cyberware.common.block.robosurgeon;
+
+import com.waddon1.cyberware.CyberWare;
+import com.waddon1.cyberware.api.event.CyberwareSurgeryEvent;
+import com.waddon1.cyberware.api.json.CyberwareAPI;
+import com.waddon1.cyberware.common.block.robosurgeon.surgeon.SurgeryManager;
+import com.waddon1.cyberware.common.block.robosurgeon.surgeon.SurgerySyncHelper;
+import com.waddon1.cyberware.common.block.surgerychamber.SurgeryChamberBlock;
+import com.waddon1.cyberware.common.block.surgerychamber.SurgeryChamberBlockEntity;
+import com.waddon1.cyberware.common.capability.CyberwareCapabilityProvider;
+import com.waddon1.cyberware.common.capability.CyberwareUserData;
+import com.waddon1.cyberware.common.container.RobosurgeonMenu;
+import com.waddon1.cyberware.common.item.base.CyberwareSlotType;
+import com.waddon1.cyberware.common.item.base.ICyberware;
+import com.waddon1.cyberware.common.network.SyncSurgeryProgressPacket;
+import com.waddon1.cyberware.init.ModBlockEntities;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Containers;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.network.PacketDistributor;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class RobosurgeonBlockEntity extends BlockEntity implements MenuProvider {
+    public static final int TOTAL_SLOTS = BodyRegionEnum.getTotalSlots();
+    public static final int SLOTS_PER_PART = BodyRegionEnum.SLOTS_PER_PART;
+    public static final int SLOT_EYES = BodyRegionEnum.EYES.getStartSlot();
+    public static final int SLOT_BRAIN = BodyRegionEnum.BRAIN.getStartSlot();
+    public static final int SLOT_HEART = BodyRegionEnum.HEART.getStartSlot();
+    public static final int SLOT_LUNGS = BodyRegionEnum.LUNGS.getStartSlot();
+    public static final int SLOT_STOMACH = BodyRegionEnum.STOMACH.getStartSlot();
+    public static final int SLOT_SKIN = BodyRegionEnum.SKIN.getStartSlot();
+    public static final int SLOT_MUSCLE = BodyRegionEnum.MUSCLE.getStartSlot();
+    public static final int SLOT_BONES = BodyRegionEnum.BONES.getStartSlot();
+    public static final int SLOT_ARMS = BodyRegionEnum.ARMS.getStartSlot();
+    public static final int SLOT_HANDS = BodyRegionEnum.HANDS.getStartSlot();
+    public static final int SLOT_LEGS = BodyRegionEnum.LEGS.getStartSlot();
+    public static final int SLOT_BOOTS = BodyRegionEnum.BOOTS.getStartSlot();
+    private final ItemStacksResourceHandler itemHandler = createItemHandler();
+    private final ContainerData data;
+    private int progress = 0;
+    private int maxProgress = 100;
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        this.drops();
+    }
+    public RobosurgeonBlockEntity(BlockPos pPos, BlockState pBlockState) {
+        super(ModBlockEntities.ROBO_SURGEON.get(), pPos, pBlockState);
+        this.data = createContainerData();
+    }
+
+    public static void tick(Level level, BlockPos pos, BlockState state, RobosurgeonBlockEntity entity) {
+        if (level.isClientSide()) return;
+        BlockPos chamberPos = entity.findChamberPos();
+        if (chamberPos == null) {
+            // The chamber may have been removed while surgery was running.
+            // Locate the patient at the expected chamber position so their HUD
+            // receives the reset instead of retaining a stale progress overlay.
+            ServerPlayer patient = entity.findPatient(pos.below(2));
+            if (entity.progress > 0) {
+                entity.resetProgress();
+                syncProgress(entity, patient);
+            }
+            return;
+        }
+        BlockEntity be = level.getBlockEntity(chamberPos);
+        if (!(be instanceof SurgeryChamberBlockEntity chamber)) {
+            ServerPlayer patient = entity.findPatient(chamberPos);
+            if (entity.progress > 0) {
+                entity.resetProgress();
+                syncProgress(entity, patient);
+            }
+            return;
+        }
+        ServerPlayer serverPlayer = entity.findPatient(chamberPos);
+        if (chamber.isOpen() || serverPlayer == null) {
+            if (entity.progress > 0) {
+                entity.resetProgress();
+                syncProgress(entity, serverPlayer);
+            }
+            return;
+        }
+        boolean needsSurgery = entity.needsSurgery(serverPlayer);
+        boolean requirementsMet = needsSurgery && entity.checkRequirements(serverPlayer);
+        if (needsSurgery && requirementsMet) {
+            entity.progress++;
+            // Persist progress less frequently; the block entity is still saved
+            // regularly during a procedure without dirtying the chunk every tick.
+            if (entity.progress % 20 == 0) {
+                setChanged(level, pos, state);
+            }
+            // The client only needs occasional progress updates for a smooth bar.
+            if (entity.progress % 5 == 0) {
+                syncProgress(entity, serverPlayer);
+            }
+            if (entity.progress % 20 == 0) {
+                serverPlayer.hurt(level.damageSources().magic(), 1.0f);
+                level.playSound(null, chamberPos, SoundEvents.PLAYER_HURT, SoundSource.PLAYERS, 0.5f, 1.0f);
+                if (entity.progress % 40 == 0) {
+                    level.playSound(null, pos, SoundEvents.BEACON_AMBIENT, SoundSource.BLOCKS, 0.3F, 1.5F);
+                }
+            }
+            if (entity.progress >= entity.maxProgress) {
+                if (entity.performSurgery(serverPlayer)) {
+                    level.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.5F, 2.0F);
+                    level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.5F, 1.0F);
+                }
+                entity.resetProgress();
+                syncProgress(entity, serverPlayer);
+                chamber.setDoorState(true);
+            }
+        } else if (entity.progress > 0) {
+            entity.resetProgress();
+            syncProgress(entity, serverPlayer);
+            chamber.setDoorState(true);
+        }
+    }
+
+    private static void syncProgress(RobosurgeonBlockEntity entity, @Nullable ServerPlayer player) {
+        if (player != null) {
+            PacketDistributor.sendToPlayer(player, new SyncSurgeryProgressPacket(entity.progress, entity.maxProgress));
+        }
+    }
+
+    private ItemStack getStackFrom(ItemStacksResourceHandler handler, int slot) {
+        return handler.getResource(slot).toStack(handler.getAmountAsInt(slot));
+    }
+
+    private ItemStack getStack(int slot) {
+        return getStackFrom(this.itemHandler, slot);
+    }
+
+    public boolean performSurgery(ServerPlayer player) {
+        if (!checkRequirements(player)) return false;
+        CyberwareSurgeryEvent.Pre preEvent = new CyberwareSurgeryEvent.Pre(player, this);
+        NeoForge.EVENT_BUS.post(preEvent);
+        if (preEvent.isCanceled()) {
+            Component reason = preEvent.getDenialReason();
+            player.sendSystemMessage(reason != null
+                    ? reason
+                    : Component.translatable("cyberware.message.surgery_cancelled"));
+            return false;
+        }
+        CyberwareUserData userData = player.getData(CyberwareCapabilityProvider.CYBERWARE_DATA.get());
+        SurgeryManager.execute(player, this.itemHandler, userData.getInstalledCyberware());
+        userData.recalculateCapacity(player);
+        userData.syncToClient(player);
+        this.populateGhostItems(player);
+        player.level().playSound(null, player.blockPosition(), SoundEvents.IRON_GOLEM_HURT, SoundSource.PLAYERS, 1.0f, 1.0f);
+        NeoForge.EVENT_BUS.post(new CyberwareSurgeryEvent.Post(player, this));
+        return true;
+    }
+
+    public void populateGhostItems(ServerPlayer player) {
+        CyberwareUserData userData = player.getData(CyberwareCapabilityProvider.CYBERWARE_DATA.get());
+        if (SurgerySyncHelper.updateGhosts(userData.getInstalledCyberware(), this.itemHandler)) {
+            this.setChanged();
+            if (this.level != null) {
+                this.level.sendBlockUpdated(this.worldPosition, getBlockState(), getBlockState(), 3);
+            }
+        }
+    }
+
+    private boolean checkRequirements(ServerPlayer player) {
+        CyberwareUserData data = player.getData(CyberwareCapabilityProvider.CYBERWARE_DATA.get());
+        ItemStacksResourceHandler playerBody = data.getInstalledCyberware();
+        Map<net.minecraft.world.item.Item, Integer> futureCounts = new HashMap<>();
+        List<ItemStack> futureBody = new ArrayList<>();
+
+        for (int i = 0; i < TOTAL_SLOTS; i++) {
+            ItemStack table = getStack(i);
+            ItemStack playerPart = getStackFrom(playerBody, i);
+
+            if (SurgeryManager.isRemoving(table)) {
+                continue;
+            }
+
+            ItemStack finalStack = SurgeryManager.isGhost(table) ? playerPart : table;
+
+            if (!finalStack.isEmpty()) {
+                futureBody.add(finalStack);
+                futureCounts.put(finalStack.getItem(), futureCounts.getOrDefault(finalStack.getItem(), 0) + finalStack.getCount());
+            }
+        }
+
+        for (ItemStack stack : futureBody) {
+            ICyberware cw = getCyber(stack);
+            if (cw == null) continue;
+
+            if (futureCounts.get(stack.getItem()) > cw.getMaxInstallAmount(stack)) return false;
+
+            for (net.minecraft.world.item.Item req : cw.getPrerequisites(stack)) {
+                if (futureBody.stream().noneMatch(s -> s.is(req))) return false;
+            }
+        }
+
+        return true;
+    }
+    private boolean isGhost(ItemStack stack) {
+        return SurgeryManager.isGhost(stack);
+    }
+
+    private ICyberware getCyber(ItemStack stack) {
+        return CyberwareAPI.getCyberware(stack);
+    }
+
+    private ItemStacksResourceHandler createItemHandler() {
+        return new ItemStacksResourceHandler(TOTAL_SLOTS) {
+            @Override
+            public boolean isValid(int index, ItemResource resource) {
+                if (resource.isEmpty()) return true;
+                ItemStack stack = resource.toStack();
+                if (stack.getOrDefault(CyberWare.GHOST_COMPONENT.get(), false)) return true;
+                ICyberware cw = CyberwareAPI.getCyberware(stack);
+                if (cw == null) return false;
+                return CyberwareSlotType.fromId(cw.getSlot(stack)) == CyberwareSlotType.fromId(index);
+            }
+
+            @Override
+            protected void onContentsChanged(int index, ItemStack previousContents) {
+                setChanged();
+            }
+        };
+    }
+
+    public void drops() {
+        if (level == null) return;
+        SimpleContainer inv = new SimpleContainer(TOTAL_SLOTS);
+        for (int i = 0; i < TOTAL_SLOTS; i++) {
+            ItemStack stack = getStack(i);
+            if (!stack.isEmpty() && !isGhost(stack)) inv.setItem(i, stack);
+        }
+        Containers.dropContents(level, worldPosition, inv);
+    }
+
+    private boolean needsSurgery(ServerPlayer player) {
+        CyberwareUserData data = player.getData(CyberwareCapabilityProvider.CYBERWARE_DATA.get());
+        ItemStacksResourceHandler playerBody = data.getInstalledCyberware();
+        for (int i = 0; i < TOTAL_SLOTS; i++) {
+            ItemStack table = getStack(i);
+
+            if (SurgeryManager.isRemoving(table)) return true;
+
+            if (SurgeryManager.isGhost(table)) continue;
+
+            if (!ItemStack.matches(table, getStackFrom(playerBody, i))) return true;
+        }
+        return false;
+    }
+
+    private BlockPos findChamberPos() {
+        if (level == null) return null;
+        BlockPos below = worldPosition.below();
+        BlockState state = level.getBlockState(below);
+        if (state.getBlock() instanceof SurgeryChamberBlock) {
+            return state.getValue(SurgeryChamberBlock.HALF) == DoubleBlockHalf.UPPER ? below.below() : below;
+        }
+        return null;
+    }
+
+    private ServerPlayer findPatient(BlockPos chamberPos) {
+        if (level == null) return null;
+
+        // The chamber occupies the lower and upper block positions. Search that
+        // complete two-block volume rather than a narrow slice through its centre.
+        // Only players can undergo surgery; nearby mobs must not mask the patient.
+        AABB chamberVolume = new AABB(
+                chamberPos.getX() - 0.05,
+                chamberPos.getY(),
+                chamberPos.getZ() - 0.05,
+                chamberPos.getX() + 1.05,
+                chamberPos.getY() + 2.0,
+                chamberPos.getZ() + 1.05
+        );
+
+        return level.getEntitiesOfClass(ServerPlayer.class, chamberVolume).stream()
+                .filter(ServerPlayer::isAlive)
+                .min(java.util.Comparator.comparingDouble(player ->
+                        player.distanceToSqr(
+                                chamberPos.getX() + 0.5,
+                                chamberPos.getY() + 1.0,
+                                chamberPos.getZ() + 0.5
+                        )))
+                .orElse(null);
+    }
+
+    private void resetProgress() {
+        if (this.progress != 0) {
+            this.progress = 0;
+            // Persist an aborted or completed procedure so stale progress cannot
+            // reappear after the chunk is unloaded and loaded again.
+            this.setChanged();
+        }
+    }
+
+    @Override
+    public @NotNull Component getDisplayName() {
+        return Component.translatable("container.cyber_ware_port.robosurgeon");
+    }
+
+    @Nullable
+    @Override
+    public void writeClientSideData(ServerPlayer player, AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
+        buffer.writeBlockPos(this.worldPosition);
+    }
+
+    @Override
+    public AbstractContainerMenu createMenu(int id, @NotNull Inventory inv, @NotNull Player p) {
+        if (p instanceof ServerPlayer sp) populateGhostItems(sp);
+        return new RobosurgeonMenu(id, inv, this, data);
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        this.itemHandler.serialize(output.child("inventory"));
+        output.putInt("progress", this.progress);
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.itemHandler.deserialize(input.childOrEmpty("inventory"));
+        this.progress = input.getIntOr("progress", 0);
+    }
+
+    private ContainerData createContainerData() {
+        return new ContainerData() {
+            @Override
+            public int get(int i) {
+                return i == 0 ? progress : maxProgress;
+            }
+
+            @Override
+            public void set(int i, int v) {
+                if (i == 0) progress = v;
+                else maxProgress = v;
+            }
+
+            @Override
+            public int getCount() {
+                return 2;
+            }
+        };
+    }
+
+    public ItemStacksResourceHandler getItemHandler() {
+        return itemHandler;
+    }
+}

@@ -95,6 +95,7 @@
   "cyberware.item.neuropozyne.desc": "Suppresses Cyberware rejection for one day.",
   "cyberware.message.critical_condition": "Warning: Tolerance dropping, death is imminent.",
   "cyberware.message.suppressant_applied": "Symptoms suppressed.",
+  "cyberware.message.surgery_cancelled": "Surgery was cancelled by another mod.",
   "cyberware.quality.manufactured": "Manufactured",
   "cyberware.quality.scavenged": "Salvaged",
   "cyberware.risk.low_tolerance": "Note: Tolerance is low. Suppressant is required.",

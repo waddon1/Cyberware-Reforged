@@ -293,7 +293,12 @@ public class RobosurgeonBlockEntity extends BlockEntity implements MenuProvider 
     }
 
     private void resetProgress() {
-        this.progress = 0;
+        if (this.progress != 0) {
+            this.progress = 0;
+            // Persist an aborted or completed procedure so stale progress cannot
+            // reappear after the chunk is unloaded and loaded again.
+            this.setChanged();
+        }
     }
 
     @Override

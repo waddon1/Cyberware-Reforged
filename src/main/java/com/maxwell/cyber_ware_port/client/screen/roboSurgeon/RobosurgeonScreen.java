@@ -77,6 +77,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     private float currentOffsetX = 0f;
     private float currentOffsetY = 0f;
     private SurgeryAlert currentAlert = null;
+    private int currentMaxTolerance = 0;
 
     public RobosurgeonScreen(RobosurgeonMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title, GUI_WIDTH, TOP_HEIGHT + 91);
@@ -104,9 +105,10 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
         updateSlotPositions();
         if (this.minecraft.player != null) {
             var data = this.minecraft.player.getData(CyberwareCapabilityProvider.CYBERWARE_DATA.get());
-            int maxTolerance = data.getMaxTolerance(this.minecraft.player);
-            this.currentAlert = SurgeryAnalyzer.check(this.menu.slots, maxTolerance);
+            this.currentMaxTolerance = data.getMaxTolerance(this.minecraft.player);
+            this.currentAlert = SurgeryAnalyzer.check(this.menu.slots, this.currentMaxTolerance);
         } else {
+            this.currentMaxTolerance = 0;
             this.currentAlert = null;
         }
     }
@@ -281,7 +283,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     private void drawEssenceLogic(GuiGraphicsExtractor graphics, int guiX, int guiY) {
         if (this.minecraft.player == null) return;
         var data = this.minecraft.player.getData(CyberwareCapabilityProvider.CYBERWARE_DATA.get());
-        int maxTolerance = data.getMaxTolerance(this.minecraft.player);
+        int maxTolerance = this.currentMaxTolerance;
         int currentTolerance = data.getTolerance(this.minecraft.player);
         int projectedCost = calculateTotalEssenceCost();
         int projectedEssence = maxTolerance - projectedCost;

@@ -129,9 +129,10 @@ public class RobosurgeonBlockEntity extends BlockEntity implements MenuProvider 
                 }
             }
             if (entity.progress >= entity.maxProgress) {
-                entity.performSurgery(serverPlayer);
-                level.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.5F, 2.0F);
-                level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.5F, 1.0F);
+                if (entity.performSurgery(serverPlayer)) {
+                    level.playSound(null, pos, SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.BLOCKS, 0.5F, 2.0F);
+                    level.playSound(null, pos, SoundEvents.PLAYER_LEVELUP, SoundSource.BLOCKS, 0.5F, 1.0F);
+                }
                 entity.resetProgress();
                 syncProgress(entity, serverPlayer);
                 chamber.setDoorState(true);
@@ -157,10 +158,17 @@ public class RobosurgeonBlockEntity extends BlockEntity implements MenuProvider 
         return getStackFrom(this.itemHandler, slot);
     }
 
-    public void performSurgery(ServerPlayer player) {
-        if (!checkRequirements(player)) return;
+    public boolean performSurgery(ServerPlayer player) {
+        if (!checkRequirements(player)) return false;
         CyberwareSurgeryEvent.Pre preEvent = new CyberwareSurgeryEvent.Pre(player, this);
         NeoForge.EVENT_BUS.post(preEvent);
+        if (preEvent.isCanceled()) {
+            Component reason = preEvent.getDenialReason();
+            player.sendSystemMessage(reason != null
+                    ? reason
+                    : Component.translatable("cyberware.message.surgery_cancelled"));
+            return false;
+        }
         CyberwareUserData userData = player.getData(CyberwareCapabilityProvider.CYBERWARE_DATA.get());
         SurgeryManager.execute(player, this.itemHandler, userData.getInstalledCyberware());
         userData.recalculateCapacity(player);
@@ -168,6 +176,7 @@ public class RobosurgeonBlockEntity extends BlockEntity implements MenuProvider 
         this.populateGhostItems(player);
         player.level().playSound(null, player.blockPosition(), SoundEvents.IRON_GOLEM_HURT, SoundSource.PLAYERS, 1.0f, 1.0f);
         NeoForge.EVENT_BUS.post(new CyberwareSurgeryEvent.Post(player, this));
+        return true;
     }
 
     public void populateGhostItems(ServerPlayer player) {

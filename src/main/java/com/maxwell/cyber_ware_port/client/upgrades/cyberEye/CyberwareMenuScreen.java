@@ -91,9 +91,6 @@ public class CyberwareMenuScreen extends Screen {
                 }
             }
         }
-        CyberWare.LOGGER.info("[Cyberware HUD] Opened menu: {} toggleable cyberware entries: {}",
-                parts.size(), parts.stream().map(part -> part.slotId + "=" + part.stack.getHoverName().getString()).toList());
-
         int boxWidth = 80;
         int boxHeight = 20;
         this.hexInput = new EditBox(this.font, centerX - boxWidth / 2, centerY + 30, boxWidth, boxHeight, Component.literal("Color Hex"));
@@ -383,8 +380,6 @@ public class CyberwareMenuScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        CyberWare.LOGGER.info("[Cyberware HUD] Mouse click: button={}, x={}, y={}, screen={}x{}, entries={}",
-                event.button(), event.x(), event.y(), this.width, this.height, parts.size());
         if (buttonClick(event, doubleClick)) return true;
         return super.mouseClicked(event, doubleClick);
     }
@@ -487,8 +482,6 @@ public class CyberwareMenuScreen extends Screen {
                     int x = partCenterX(centerX, i);
                     int y = partCenterY(centerY, i);
                     if (isInside(mouseX, mouseY, x - 12, y - 12, 24, 24)) {
-                        CyberWare.LOGGER.info("[Cyberware HUD] Sending toggle request: slot={}, item={}, click=({},{}), iconCenter=({},{})",
-                                part.slotId, part.stack.getHoverName().getString(), mouseX, mouseY, x, y);
                         ClientPacketDistributor.sendToServer(new ToggleCyberwarePacket(part.slotId));
                         playClickSound();
                         return true;

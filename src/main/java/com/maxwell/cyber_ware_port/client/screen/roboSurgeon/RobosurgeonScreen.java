@@ -13,6 +13,10 @@ import com.maxwell.cyber_ware_port.common.risk.SurgeryAlert;
 import com.maxwell.cyber_ware_port.common.risk.SurgeryAnalyzer;
 import com.maxwell.cyber_ware_port.init.ModEntities;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.model.Model;
+import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -28,6 +32,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.world.entity.player.PlayerSkin;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
@@ -64,6 +70,8 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
 
     private final PlayerTempModelState internalPartsPreview = new PlayerTempModelState();
     private final SkeletonPreviewState skeletonPreview = new SkeletonPreviewState();
+    private Model.Simple wideSkinModel;
+    private Model.Simple slimSkinModel;
     private BodyPart selectedPart = BodyPart.NONE;
     private TargetMarker selectedMarker = null;
     private boolean isDraggingModel = false;
@@ -118,6 +126,9 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
         super.init();
         this.skeletonPreview.entityType = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("skeleton"));
         this.internalPartsPreview.entityType = ModEntities.PLAYER_INTERNAL_PARTS.get();
+        var entityModels = this.minecraft.getEntityModels();
+        this.wideSkinModel = new Model.Simple(entityModels.bakeLayer(ModelLayers.PLAYER), RenderTypes::entityTranslucent);
+        this.slimSkinModel = new Model.Simple(entityModels.bakeLayer(ModelLayers.PLAYER_SLIM), RenderTypes::entityTranslucent);
         this.startTime = System.currentTimeMillis();
         this.addRenderableWidget(new AbstractWidget(this.leftPos + 158, this.topPos + 6, 12, 10, Component.empty()) {
             @Override
@@ -218,8 +229,35 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
             float transX = currentOffsetX / currentScale;
             float transY = 1.1F + (currentOffsetY / currentScale);
             Vector3f dynamicTranslation = new Vector3f(transX, transY, 0.0F);
-            graphics.entity(this.skeletonPreview, currentScale, dynamicTranslation, rotation, null,
-                    centerX - 70, y0, centerX + 70, y1);
+            int modelX0 = centerX - 70;
+            int modelX1 = centerX + 70;
+            long elapsed = System.currentTimeMillis() - this.startTime;
+
+            if (this.minecraft.player instanceof AbstractClientPlayer player && this.wideSkinModel != null && this.slimSkinModel != null
+                    && elapsed < ANIMATION_DURATION) {
+                PlayerSkin skin = player.getSkin();
+                Model.Simple skinModel = skin.model() == PlayerModelType.SLIM ? this.slimSkinModel : this.wideSkinModel;
+                float progress = Math.max(0.0F, Math.min(1.0F, (float) elapsed / ANIMATION_DURATION));
+                float easedProgress = 1.0F - (float) Math.pow(1.0F - progress, 3.0F);
+                int scanY = y0 + Math.round((y1 - y0) * easedProgress);
+
+                // The skeleton is revealed above the scanner; the real player skin remains below it.
+                if (scanY > y0) {
+                    graphics.enableScissor(modelX0, y0, modelX1, scanY);
+                    graphics.entity(this.skeletonPreview, currentScale, dynamicTranslation, rotation, null,
+                            modelX0, y0, modelX1, y1);
+                    graphics.disableScissor();
+                }
+                if (scanY < y1) {
+                    graphics.enableScissor(modelX0, scanY, modelX1, y1);
+                    graphics.skin(skinModel, skin.body().texturePath(), currentScale, 0.0F,
+                            this.viewRotation + 180.0F, -1.0625F, modelX0, y0, modelX1, y1);
+                    graphics.disableScissor();
+                }
+            } else {
+                graphics.entity(this.skeletonPreview, currentScale, dynamicTranslation, rotation, null,
+                        modelX0, y0, modelX1, y1);
+            }
         }
         graphics.nextStratum();
         drawScanLine(graphics, guiY);
@@ -315,11 +353,11 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     }
 
     private void drawScanLine(GuiGraphicsExtractor graphics, int guiY) {
-        long elapsed = System.currentTimeMillis() - startTime;
+        long elapsed = System.currentTimeMillis() - this.startTime;
         if (elapsed < ANIMATION_DURATION) {
-            float r = Math.min(elapsed / ANIMATION_DURATION, 1f);
-            float ease = 1f - (float) Math.pow(1f - r, 3);
-            int scanY = (guiY + 15) + (int) (100 * ease);
+            float progress = Math.max(0.0F, Math.min(1.0F, (float) elapsed / ANIMATION_DURATION));
+            float easedProgress = 1.0F - (float) Math.pow(1.0F - progress, 3.0F);
+            int scanY = guiY + 5 + Math.round(116 * easedProgress);
             graphics.blit(GuiPipeline.TEXTURED, TEXTURE, this.leftPos + 48, scanY, 176, 110, 80, 1, 256, 256);
         }
     }

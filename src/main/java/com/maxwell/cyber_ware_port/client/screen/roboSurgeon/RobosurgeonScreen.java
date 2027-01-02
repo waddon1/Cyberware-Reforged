@@ -81,6 +81,7 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
     private float rotationStart = 0f;
     private boolean potentialDrag = false;
     private long startTime;
+    private boolean animationStarted;
     private float currentScale = 45;
     private float currentOffsetX = 0f;
     private float currentOffsetY = 0f;
@@ -129,7 +130,10 @@ public class RobosurgeonScreen extends AbstractContainerScreen<RobosurgeonMenu> 
         var entityModels = this.minecraft.getEntityModels();
         this.wideSkinModel = new Model.Simple(entityModels.bakeLayer(ModelLayers.PLAYER), RenderTypes::entityTranslucent);
         this.slimSkinModel = new Model.Simple(entityModels.bakeLayer(ModelLayers.PLAYER_SLIM), RenderTypes::entityTranslucent);
-        this.startTime = System.currentTimeMillis();
+        if (!this.animationStarted) {
+            this.startTime = System.currentTimeMillis();
+            this.animationStarted = true;
+        }
         this.addRenderableWidget(new AbstractWidget(this.leftPos + 158, this.topPos + 6, 12, 10, Component.empty()) {
             @Override
             protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
